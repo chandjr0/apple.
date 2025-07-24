@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 export default function Header() {
   const [languageDropdownOpen, setLanguageDropdownOpen] = useState(false);
   const [currentLanguage, setCurrentLanguage] = useState("English");
-  const [notificationCount] = useState(19);
+  const [notificationCount] = useState(9);
 
   return (
     <header className="bg-white border-b border-gray-200 px-6 py-4">
@@ -30,9 +30,9 @@ export default function Header() {
         <div className="flex items-center space-x-3">
           <div className="flex items-center space-x-2">
             <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
-              <span className="text-white text-sm font-bold">TS</span>
+              <span className="text-white text-sm font-bold">AS</span>
             </div>
-            <span className="text-lg font-semibold text-gray-900">TikTok Shop</span>
+            <span className="text-lg font-semibold text-gray-900">AppleDot Studio</span>
           </div>
           <span className="text-gray-500">Partner Center</span>
         </div>
