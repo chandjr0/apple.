@@ -18,6 +18,7 @@ import {
   Users,
   DollarSign,
   Package,
+  X,
 } from "lucide-react";
 import { sampleCampaigns, getStatusColor, formatDate } from "@/constants/constants";
 import { cn } from "@/lib/utils";
@@ -76,6 +77,19 @@ export default function MyCampaignsPage() {
     // You could add a toast notification here
   };
 
+  const handleViewDetails = (campaign) => {
+    setSelectedCampaign(campaign);
+    setShowDetailsModal(true);
+  };
+
+  const handleDeleteCampaign = (campaignId) => {
+    const campaignToDelete = sampleCampaigns.find(c => c.id === campaignId);
+    if (campaignToDelete) {
+      setCampaignToDelete(campaignToDelete);
+      setShowDeleteModal(true);
+    }
+  };
+
   return (
     <div className="p-6">
       {/* Header */}
@@ -87,17 +101,22 @@ export default function MyCampaignsPage() {
       <div className="mb-6 flex items-center space-x-4">
         <div className="flex-1 max-w-md">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-4 h-4" />
             <input
               type="text"
-              placeholder="Search campaign ID or campaign name"
+              placeholder="Search campaign ID or campaign name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-500"
             />
-            <button className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600">
-              <span className="text-sm font-medium">Q</span>
-            </button>
+            {searchQuery && (
+              <button 
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -202,12 +221,9 @@ export default function MyCampaignsPage() {
                     <div className="flex items-center space-x-3">
                       <button 
                         className="text-blue-600 hover:text-blue-900"
-                        onClick={() => {
-                          setSelectedCampaign(campaign);
-                          setShowDetailsModal(true);
-                        }}
+                        onClick={() => handleViewDetails(campaign)}
                       >
-                        View details
+                        <Eye className="w-4 h-4" />
                       </button>
                       <button className="text-blue-600 hover:text-blue-900">View data</button>
                       <div className="relative">

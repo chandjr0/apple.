@@ -49,7 +49,7 @@ export default function Header() {
             {/* Language Dropdown */}
             <div className="relative">
               <button
-                className="flex items-center space-x-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="flex items-center space-x-2 px-3 py-2 text-sm text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
                 onClick={() => setLanguageDropdownOpen(!languageDropdownOpen)}
               >
                 <Globe className="w-4 h-4" />
@@ -77,7 +77,7 @@ export default function Header() {
                             "flex items-center gap-3 px-4 py-2 w-full text-left hover:bg-gray-50 transition-colors",
                             currentLanguage === language.name
                               ? "bg-blue-50 text-blue-700"
-                              : "text-gray-700"
+                              : "text-gray-900"
                           )}
                           onClick={() => {
                             setCurrentLanguage(language.name);
@@ -100,7 +100,7 @@ export default function Header() {
             {/* Messages */}
             <div className="relative">
               <button 
-                className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                className="relative p-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
                 onClick={() => {
                   setMessagesOpen(!messagesOpen);
                   setNotificationsOpen(false);
@@ -123,7 +123,7 @@ export default function Header() {
             {/* Notifications */}
             <div className="relative">
               <button 
-                className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
                 onClick={() => {
                   setNotificationsOpen(!notificationsOpen);
                   setMessagesOpen(false);
@@ -140,7 +140,7 @@ export default function Header() {
 
             {/* Help */}
             <button 
-              className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
               onClick={() => setHelpModalOpen(true)}
             >
               <HelpCircle className="w-5 h-5" />
