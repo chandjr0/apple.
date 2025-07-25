@@ -29,7 +29,7 @@ const samplePartnerships = [
     id: "PART001",
     creatorName: "Sarah Chen",
     creatorId: "CR001",
-    platform: "TikTok",
+    platform: "Appledot Studio",
     followers: "2.5M",
     engagementRate: "8.5%",
     partnershipType: "Exclusive",
@@ -48,7 +48,7 @@ const samplePartnerships = [
     id: "PART002",
     creatorName: "Mike Rodriguez",
     creatorId: "CR002",
-    platform: "Instagram",
+    platform: "Appledot Studio",
     followers: "1.8M",
     engagementRate: "6.2%",
     partnershipType: "Non-Exclusive",
@@ -67,7 +67,7 @@ const samplePartnerships = [
     id: "PART003",
     creatorName: "Emma Wilson",
     creatorId: "CR003",
-    platform: "YouTube",
+    platform: "Appledot Studio",
     followers: "950K",
     engagementRate: "12.1%",
     partnershipType: "Exclusive",
@@ -92,14 +92,7 @@ const partnershipTypes = [
 ];
 
 const platforms = [
-  "TikTok",
-  "Instagram",
-  "YouTube",
-  "Facebook",
-  "Twitter",
-  "LinkedIn",
-  "Snapchat",
-  "Pinterest"
+  "Appledot Studio"
 ];
 
 const productCategories = [
@@ -731,106 +724,95 @@ export default function PartnershipsPage() {
         size="xl"
       >
         {selectedPartnership && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-8 p-6 bg-gray-50 rounded-lg max-w-3xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
-                <h4 className="text-lg font-medium text-gray-900 mb-4">Creator Information</h4>
-                <div className="space-y-3">
+                <h4 className="text-lg font-semibold text-gray-900 mb-4 border-b border-gray-200 pb-2">Creator Information</h4>
+                <div className="space-y-4">
                   <div>
-                    <span className="text-sm font-medium text-gray-500">Partnership ID:</span>
-                    <p className="text-sm text-gray-900">{selectedPartnership.id}</p>
+                    <span className="text-sm font-medium text-gray-700">Partnership ID:</span>
+                    <p className="text-base text-gray-900 mt-1">{selectedPartnership.id}</p>
                   </div>
                   <div>
-                    <span className="text-sm font-medium text-gray-500">Creator:</span>
-                    <p className="text-sm text-gray-900">{selectedPartnership.creatorName} ({selectedPartnership.creatorId})</p>
+                    <span className="text-sm font-medium text-gray-700">Creator:</span>
+                    <p className="text-base text-gray-900 mt-1">{selectedPartnership.creatorName} ({selectedPartnership.creatorId})</p>
                   </div>
                   <div>
-                    <span className="text-sm font-medium text-gray-500">Platform:</span>
-                    <p className="text-sm text-gray-900">{selectedPartnership.platform}</p>
+                    <span className="text-sm font-medium text-gray-700">Platform:</span>
+                    <p className="text-base text-gray-900 mt-1">{selectedPartnership.platform}</p>
                   </div>
                   <div>
-                    <span className="text-sm font-medium text-gray-500">Partnership Type:</span>
-                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ml-2 ${getPartnershipTypeColor(selectedPartnership.partnershipType)}`}>
-                      {selectedPartnership.partnershipType}
-                    </span>
+                    <span className="text-sm font-medium text-gray-700">Partnership Type:</span>
+                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ml-2 ${getPartnershipTypeColor(selectedPartnership.partnershipType)}`}>{selectedPartnership.partnershipType}</span>
                   </div>
                 </div>
               </div>
-
               <div>
-                <h4 className="text-lg font-medium text-gray-900 mb-4">Performance Metrics</h4>
-                <div className="space-y-3">
+                <h4 className="text-lg font-semibold text-gray-900 mb-4 border-b border-gray-200 pb-2">Performance Metrics</h4>
+                <div className="space-y-4">
                   <div>
-                    <span className="text-sm font-medium text-gray-500">Status:</span>
-                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ml-2 ${getStatusColor(selectedPartnership.status)}`}>
-                      {selectedPartnership.status}
-                    </span>
+                    <span className="text-sm font-medium text-gray-700">Status:</span>
+                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ml-2 ${getStatusColor(selectedPartnership.status)}`}>{selectedPartnership.status}</span>
                   </div>
                   <div>
-                    <span className="text-sm font-medium text-gray-500">Total Revenue:</span>
-                    <p className="text-sm text-gray-900">{selectedPartnership.totalRevenue}</p>
+                    <span className="text-sm font-medium text-gray-700">Total Revenue:</span>
+                    <p className="text-base text-gray-900 mt-1">{selectedPartnership.totalRevenue}</p>
                   </div>
                   <div>
-                    <span className="text-sm font-medium text-gray-500">Campaigns:</span>
-                    <p className="text-sm text-gray-900">{selectedPartnership.campaigns} campaigns</p>
+                    <span className="text-sm font-medium text-gray-700">Campaigns:</span>
+                    <p className="text-base text-gray-900 mt-1">{selectedPartnership.campaigns} campaigns</p>
                   </div>
                   <div>
-                    <span className="text-sm font-medium text-gray-500">Engagement Rate:</span>
-                    <p className="text-sm text-gray-900">{selectedPartnership.engagementRate}</p>
+                    <span className="text-sm font-medium text-gray-700">Engagement Rate:</span>
+                    <p className="text-base text-gray-900 mt-1">{selectedPartnership.engagementRate}</p>
                   </div>
                 </div>
               </div>
             </div>
-
             <div>
-              <h4 className="text-lg font-medium text-gray-900 mb-4">Contact & Period</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <h4 className="text-lg font-semibold text-gray-900 mb-4 border-b border-gray-200 pb-2">Contact & Period</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div>
-                  <span className="text-sm font-medium text-gray-500">Partnership Period:</span>
-                  <p className="text-sm text-gray-900">
-                    {new Date(selectedPartnership.startDate).toLocaleDateString()} - {new Date(selectedPartnership.endDate).toLocaleDateString()}
-                  </p>
+                  <span className="text-sm font-medium text-gray-700">Partnership Period:</span>
+                  <p className="text-base text-gray-900 mt-1">{new Date(selectedPartnership.startDate).toLocaleDateString()} - {new Date(selectedPartnership.endDate).toLocaleDateString()}</p>
                 </div>
                 <div>
-                  <span className="text-sm font-medium text-gray-500">Contact Information:</span>
-                  <div className="space-y-1 mt-1">
+                  <span className="text-sm font-medium text-gray-700">Contact Information:</span>
+                  <div className="space-y-2 mt-2">
                     <div className="flex items-center space-x-2">
                       <Mail className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm text-gray-700">{selectedPartnership.contactEmail}</span>
+                      <span className="text-base text-gray-900">{selectedPartnership.contactEmail}</span>
                     </div>
                     {selectedPartnership.contactPhone && (
                       <div className="flex items-center space-x-2">
                         <Phone className="w-4 h-4 text-gray-400" />
-                        <span className="text-sm text-gray-700">{selectedPartnership.contactPhone}</span>
+                        <span className="text-base text-gray-900">{selectedPartnership.contactPhone}</span>
                       </div>
                     )}
                   </div>
                 </div>
               </div>
             </div>
-
             <div>
-              <h4 className="text-lg font-medium text-gray-900 mb-4">Product Categories</h4>
+              <h4 className="text-lg font-semibold text-gray-900 mb-4 border-b border-gray-200 pb-2">Product Categories</h4>
               <div className="flex flex-wrap gap-2">
                 {selectedPartnership.products.map(product => (
-                  <span key={product} className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full">
+                  <span key={product} className="px-3 py-1 bg-gray-100 text-gray-900 text-sm rounded-full">
                     {product}
                   </span>
                 ))}
               </div>
             </div>
-
             {selectedPartnership.notes && (
               <div>
-                <h4 className="text-lg font-medium text-gray-900 mb-4">Notes</h4>
-                <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg">
+                <h4 className="text-lg font-semibold text-gray-900 mb-4 border-b border-gray-200 pb-2">Notes</h4>
+                <p className="text-base text-gray-900 bg-white p-4 rounded-lg shadow-sm">
                   {selectedPartnership.notes}
                 </p>
               </div>
             )}
-
-            <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
-              <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center space-x-2">
+            <div className="flex justify-end space-x-3 pt-6 border-t border-gray-200 mt-4">
+              <button className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2">
                 <Mail className="w-4 h-4" />
                 <span>Send Message</span>
               </button>

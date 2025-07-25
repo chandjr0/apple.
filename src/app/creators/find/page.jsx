@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
   Search,
@@ -36,8 +36,45 @@ export default function FindCreatorsPage() {
   const [creatorToInvite, setCreatorToInvite] = useState(null);
   const [inviteMessage, setInviteMessage] = useState("");
   const [savedCreators, setSavedCreators] = useState(new Set());
+  const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
+  const sortDropdownRef = useRef(null);
+  const sortOptions = [
+    { value: "relevancy", label: "Relevancy" },
+    { value: "followers", label: "Followers" },
+    { value: "performance", label: "Performance" },
+    { value: "name", label: "Name" },
+  ];
 
-  const filteredCreators = sampleCreators.filter((creator) => {
+  // Close dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (sortDropdownRef.current && !sortDropdownRef.current.contains(event.target)) {
+        setSortDropdownOpen(false);
+      }
+    }
+    if (sortDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [sortDropdownOpen]);
+
+  // Sorting logic
+  const sortedCreators = [...sampleCreators].sort((a, b) => {
+    if (sortBy === "followers") {
+      // Remove non-numeric chars and compare
+      const aFollowers = parseFloat(a.demographics.split(",")[0].replace(/[^\d.]/g, ""));
+      const bFollowers = parseFloat(b.demographics.split(",")[0].replace(/[^\d.]/g, ""));
+      return bFollowers - aFollowers;
+    } else if (sortBy === "performance") {
+      return b.level > a.level ? 1 : -1;
+    } else if (sortBy === "name") {
+      return a.realName.localeCompare(b.realName);
+    }
+    // Default: relevancy (no-op)
+    return 0;
+  });
+
+  const filteredCreators = sortedCreators.filter((creator) => {
     return searchQuery === "" ||
       creator.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
       creator.realName.toLowerCase().includes(searchQuery.toLowerCase());
@@ -107,9 +144,9 @@ export default function FindCreatorsPage() {
               />
             </div>
           </div>
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center space-x-2">
-            <Heart className="w-4 h-4 text-gray-500" />
-            <span className="text-gray-500">Saved creators ({savedCreators.size})</span>
+          <button className={`px-4 py-2 border border-gray-300 rounded-lg transition-colors flex items-center space-x-2 ${savedCreators.size > 0 ? "bg-blue-50 border-blue-300 text-blue-700" : "hover:bg-gray-50 text-gray-500"}`}>
+            <Heart className="w-4 h-4" />
+            <span>Saved creators ({savedCreators.size})</span>
           </button>
         </div>
 
@@ -152,13 +189,26 @@ export default function FindCreatorsPage() {
 
         {/* Sort and View Controls */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2">
-              <span className="text-sm text-gray-600">Sort by</span>
-              <button className="flex items-center space-x-1 px-3 py-1 border border-gray-300 rounded-lg hover:bg-gray-50">
-                <span className="text-sm text-gray-500">Relevancy</span>
+          <div className="flex items-center space-x-2">
+            <span className="text-sm text-gray-600">Sort by</span>
+            <div className="relative" ref={sortDropdownRef}>
+              <button type="button" className="flex items-center space-x-1 px-3 py-1 border border-gray-300 rounded-lg hover:bg-gray-50" onClick={() => setSortDropdownOpen((v) => !v)}>
+                <span className="text-sm text-gray-500">{sortOptions.find(opt => opt.value === sortBy)?.label || "Relevancy"}</span>
                 <ChevronDown className="w-4 h-4 text-gray-500" />
               </button>
+              {sortDropdownOpen && (
+                <div className="absolute left-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-20">
+                  {sortOptions.map(opt => (
+                    <button
+                      key={opt.value}
+                      className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${sortBy === opt.value ? "bg-blue-50 text-blue-700" : "text-gray-700"}`}
+                      onClick={() => { setSortBy(opt.value); setSortDropdownOpen(false); }}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -171,6 +221,7 @@ export default function FindCreatorsPage() {
                   : "text-gray-400 hover:text-gray-600"
               )}
               onClick={() => setViewMode("list")}
+              aria-label="List view"
             >
               <List className="w-4 h-4" />
             </button>
@@ -182,6 +233,7 @@ export default function FindCreatorsPage() {
                   : "text-gray-400 hover:text-gray-600"
               )}
               onClick={() => setViewMode("grid")}
+              aria-label="Grid view"
             >
               <Grid3X3 className="w-4 h-4" />
             </button>
@@ -194,111 +246,115 @@ export default function FindCreatorsPage() {
         "grid gap-4",
         viewMode === "list" ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
       )}>
-        {filteredCreators.map((creator, index) => (
-          <motion.div
-            key={creator.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-            className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow"
-          >
-            {/* Creator Header */}
-            <div className="p-4 border-b border-gray-100">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center space-x-3">
-                  <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center">
-                    <span className="text-sm font-medium text-gray-600">
-                      {creator.realName.charAt(0)}
-                    </span>
-                  </div>
-                  <div>
-                    <div className="flex items-center space-x-2">
-                      <span className="font-medium text-gray-900">{creator.username}</span>
-                      <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
-                        {creator.level}
+        {filteredCreators.length === 0 ? (
+          <div className="col-span-full text-center text-gray-500 py-12">No creators found.</div>
+        ) : (
+          filteredCreators.map((creator, index) => (
+            <motion.div
+              key={creator.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              whileHover={{ scale: 1.02, boxShadow: "0 4px 24px rgba(0,0,0,0.06)" }}
+              className="bg-white rounded-lg border border-gray-200 transition-shadow"
+            >
+              {/* Creator Header */}
+              <div className="p-4 border-b border-gray-100">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center">
+                      <span className="text-sm font-medium text-gray-600">
+                        {creator.realName.charAt(0)}
                       </span>
                     </div>
-                    <div className="text-sm text-gray-500 mt-1">{creator.category}</div>
-                    <div className="text-sm text-gray-500">{creator.demographics}</div>
+                    <div>
+                      <div className="flex items-center space-x-2">
+                        <span className="font-medium text-gray-900">{creator.username}</span>
+                        <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
+                          {creator.level}
+                        </span>
+                      </div>
+                      <div className="text-sm text-gray-500 mt-1">{creator.category}</div>
+                      <div className="text-sm text-gray-500">{creator.demographics}</div>
+                    </div>
+                  </div>
+                  <button 
+                    className={cn(
+                      "text-gray-400 hover:text-red-500 transition-colors",
+                      savedCreators.has(creator.id) && "text-red-500"
+                    )}
+                    onClick={() => toggleSaved(creator.id)}
+                  >
+                    <Heart className={cn("w-5 h-5", savedCreators.has(creator.id) && "fill-current")} />
+                  </button>
+                </div>
+                
+                {/* Badge */}
+                <div className="mt-3">
+                  <span className={cn(
+                    "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
+                    getBadgeColor(creator.badge)
+                  )}>
+                    {creator.badge === "Fast growing" && <TrendingUp className="w-3 h-3 mr-1" />}
+                    {creator.badge === "Top performer" && <Award className="w-3 h-3 mr-1" />}
+                    {creator.badge === "Trending" && <Zap className="w-3 h-3 mr-1" />}
+                    {creator.badge}
+                  </span>
+                </div>
+              </div>
+
+              {/* Video Thumbnail */}
+              <div className="relative">
+                <div className="w-full h-32 bg-gray-200 flex items-center justify-center">
+                  <Play className="w-8 h-8 text-white" />
+                </div>
+              </div>
+
+              {/* Stats */}
+              <div className="p-4">
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <div className="text-gray-500">GMV</div>
+                    <div className="font-medium text-gray-900">{creator.gmv}</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-500">Items sold</div>
+                    <div className="font-medium text-gray-900">{creator.itemsSold}</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-500">Avg. video views</div>
+                    <div className="font-medium text-gray-900">{creator.avgVideoViews}</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-500">Engagement rate</div>
+                    <div className="font-medium text-gray-900">{creator.engagementRate}</div>
                   </div>
                 </div>
-                <button 
-                  className={cn(
-                    "text-gray-400 hover:text-red-500 transition-colors",
-                    savedCreators.has(creator.id) && "text-red-500"
-                  )}
-                  onClick={() => toggleSaved(creator.id)}
-                >
-                  <Heart className={cn("w-5 h-5", savedCreators.has(creator.id) && "fill-current")} />
-                </button>
-              </div>
-              
-              {/* Badge */}
-              <div className="mt-3">
-                <span className={cn(
-                  "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium",
-                  getBadgeColor(creator.badge)
-                )}>
-                  {creator.badge === "Fast growing" && <TrendingUp className="w-3 h-3 mr-1" />}
-                  {creator.badge === "Top performer" && <Award className="w-3 h-3 mr-1" />}
-                  {creator.badge === "Trending" && <Zap className="w-3 h-3 mr-1" />}
-                  {creator.badge}
-                </span>
-              </div>
-            </div>
 
-            {/* Video Thumbnail */}
-            <div className="relative">
-              <div className="w-full h-32 bg-gray-200 flex items-center justify-center">
-                <Play className="w-8 h-8 text-white" />
-              </div>
-            </div>
-
-            {/* Stats */}
-            <div className="p-4">
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <div className="text-gray-500">GMV</div>
-                  <div className="font-medium text-gray-900">{creator.gmv}</div>
-                </div>
-                <div>
-                  <div className="text-gray-500">Items sold</div>
-                  <div className="font-medium text-gray-900">{creator.itemsSold}</div>
-                </div>
-                <div>
-                  <div className="text-gray-500">Avg. video views</div>
-                  <div className="font-medium text-gray-900">{creator.avgVideoViews}</div>
-                </div>
-                <div>
-                  <div className="text-gray-500">Engagement rate</div>
-                  <div className="font-medium text-gray-900">{creator.engagementRate}</div>
+                {/* Action Buttons */}
+                <div className="mt-4 flex items-center space-x-2">
+                  <button 
+                    className="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors font-medium"
+                    onClick={() => handleInvite(creator)}
+                  >
+                    Invite
+                  </button>
+                  <button 
+                    className="p-2 text-gray-400 hover:text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
+                    onClick={() => {
+                      setSelectedCreator(creator);
+                      setShowCreatorModal(true);
+                    }}
+                  >
+                    <Eye className="w-4 h-4" />
+                  </button>
+                  <button className="p-2 text-gray-400 hover:text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    <MessageSquare className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
-
-              {/* Action Buttons */}
-              <div className="mt-4 flex items-center space-x-2">
-                <button 
-                  className="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors font-medium"
-                  onClick={() => handleInvite(creator)}
-                >
-                  Invite
-                </button>
-                <button 
-                  className="p-2 text-gray-400 hover:text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
-                  onClick={() => {
-                    setSelectedCreator(creator);
-                    setShowCreatorModal(true);
-                  }}
-                >
-                  <Eye className="w-4 h-4" />
-                </button>
-                <button className="p-2 text-gray-400 hover:text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">
-                  <MessageSquare className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        ))}
+            </motion.div>
+          ))
+        )}
       </div>
 
       {/* Empty State */}
@@ -458,8 +514,8 @@ export default function FindCreatorsPage() {
               <textarea
                 value={inviteMessage}
                 onChange={(e) => setInviteMessage(e.target.value)}
-                rows={6}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                rows={5}
+                className="w-full px-3 py-2 border rounded-lg text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="Write your invitation message..."
               />
             </div>

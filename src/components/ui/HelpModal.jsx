@@ -21,9 +21,9 @@ const helpCategories = [
     id: "getting-started",
     title: "Getting Started",
     icon: BookOpen,
-    description: "Learn the basics of using AppleDot Studio Partner Center",
+    description: "Learn the basics of using Appledot Studio Partner Center.",
     articles: [
-      "Welcome to AppleDot Studio",
+      "Welcome to Appledot Studio Partner Center",
       "Setting up your first campaign",
       "Understanding the dashboard",
       "Inviting your first creator"
@@ -33,10 +33,10 @@ const helpCategories = [
     id: "campaigns",
     title: "Campaign Management",
     icon: Settings,
-    description: "Create and manage your affiliate campaigns effectively",
+    description: "Create and manage your affiliate campaigns effectively.",
     articles: [
       "Creating a new campaign",
-      "Setting commission rates",
+      "Setting commission rates for creators",
       "Campaign approval process",
       "Tracking campaign performance"
     ]
@@ -45,7 +45,7 @@ const helpCategories = [
     id: "creators",
     title: "Creator Management",
     icon: Users,
-    description: "Find, invite, and manage creators for your campaigns",
+    description: "Find, invite, and manage creators for your campaigns.",
     articles: [
       "Finding the right creators",
       "Sending creator invitations",
@@ -57,7 +57,7 @@ const helpCategories = [
     id: "analytics",
     title: "Analytics & Reports",
     icon: FileText,
-    description: "Understand your performance data and generate reports",
+    description: "Understand your performance data and generate reports.",
     articles: [
       "Understanding analytics dashboard",
       "Revenue tracking",

@@ -38,7 +38,7 @@ export default function Sidebar() {
       initial={false}
       animate={{ width: isHovered ? 256 : 64 }}
       transition={{ type: "spring", stiffness: 60, damping: 14 }}
-      className="bg-gray-50 border-r border-gray-200 flex flex-col h-full overflow-hidden"
+      className="bg-gray-50 border-r border-gray-200 flex flex-col h-full overflow-hidden overflow-y-auto scrollbar-hide"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -161,3 +161,13 @@ export default function Sidebar() {
     </motion.div>
   );
 }
+
+<style jsx global>{`
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+`}</style>

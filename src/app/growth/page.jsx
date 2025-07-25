@@ -11,7 +11,10 @@ export default function GrowthCenterPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div className="bg-white p-6 rounded-lg border border-gray-200">
+        <motion.div
+          whileHover={{ scale: 1.03, boxShadow: "0 4px 24px rgba(0,0,0,0.08)", borderColor: "#2563eb" }}
+          className="bg-white p-6 rounded-lg border border-gray-200 transition-all cursor-pointer"
+        >
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Growth Rate</p>
@@ -19,9 +22,12 @@ export default function GrowthCenterPage() {
             </div>
             <TrendingUp className="w-8 h-8 text-green-600" />
           </div>
-        </div>
+        </motion.div>
         
-        <div className="bg-white p-6 rounded-lg border border-gray-200">
+        <motion.div
+          whileHover={{ scale: 1.03, boxShadow: "0 4px 24px rgba(0,0,0,0.08)", borderColor: "#2563eb" }}
+          className="bg-white p-6 rounded-lg border border-gray-200 transition-all cursor-pointer"
+        >
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Active Creators</p>
@@ -29,9 +35,12 @@ export default function GrowthCenterPage() {
             </div>
             <Users className="w-8 h-8 text-blue-600" />
           </div>
-        </div>
+        </motion.div>
         
-        <div className="bg-white p-6 rounded-lg border border-gray-200">
+        <motion.div
+          whileHover={{ scale: 1.03, boxShadow: "0 4px 24px rgba(0,0,0,0.08)", borderColor: "#2563eb" }}
+          className="bg-white p-6 rounded-lg border border-gray-200 transition-all cursor-pointer"
+        >
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Success Rate</p>
@@ -39,7 +48,7 @@ export default function GrowthCenterPage() {
             </div>
             <Target className="w-8 h-8 text-purple-600" />
           </div>
-        </div>
+        </motion.div>
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-6">
