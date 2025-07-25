@@ -82,7 +82,6 @@ export default function Header() {
               </div>
               <span className="text-lg font-semibold text-gray-900">AppleDot Studio</span>
             </div>
-            <span className="text-gray-500">Partner Center</span>
           </div>
 
           {/* Right side - Actions */}
