@@ -11,35 +11,17 @@ export default function FinancePage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div className="bg-white p-6 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500">Total Revenue</p>
-              <p className="text-2xl font-semibold text-gray-900">RM 125,430</p>
-            </div>
-            <DollarSign className="w-8 h-8 text-green-600" />
-          </div>
-        </div>
-        
-        <div className="bg-white p-6 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500">This Month</p>
-              <p className="text-2xl font-semibold text-gray-900">RM 23,450</p>
-            </div>
-            <TrendingUp className="w-8 h-8 text-blue-600" />
-          </div>
-        </div>
-        
-        <div className="bg-white p-6 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500">Pending</p>
-              <p className="text-2xl font-semibold text-gray-900">RM 8,920</p>
-            </div>
-            <BarChart3 className="w-8 h-8 text-orange-600" />
-          </div>
-        </div>
+        {[...Array(3)].map((_, i) => (
+          <motion.div
+            key={i}
+            whileHover={{ scale: 1.03, boxShadow: "0 4px 24px rgba(0,0,0,0.08)", borderColor: "#2563eb" }}
+            className="bg-white p-6 rounded-lg border border-gray-200 transition-all cursor-pointer flex items-center justify-between"
+          >
+            {i === 0 && (<><div><p className="text-sm text-gray-500">Total Revenue</p><p className="text-2xl font-semibold text-gray-900">RM 125,430</p></div><DollarSign className="w-8 h-8 text-green-600" /></>)}
+            {i === 1 && (<><div><p className="text-sm text-gray-500">This Month</p><p className="text-2xl font-semibold text-gray-900">RM 23,450</p></div><TrendingUp className="w-8 h-8 text-blue-600" /></>)}
+            {i === 2 && (<><div><p className="text-sm text-gray-500">Pending</p><p className="text-2xl font-semibold text-gray-900">RM 8,920</p></div><BarChart3 className="w-8 h-8 text-orange-600" /></>)}
+          </motion.div>
+        ))}
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-6">
