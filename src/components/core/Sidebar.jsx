@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -8,11 +9,12 @@ import { cn } from "@/lib/utils";
 export default function Sidebar() {
   const { currentSection, currentSubSection, navigateTo, navigationItems } = useNavigation();
   const [expandedSections, setExpandedSections] = useState(["creators", "campaigns", "analytics"]);
+  const [isHovered, setIsHovered] = useState(false);
 
   const toggleSection = (sectionId) => {
-    setExpandedSections(prev => 
-      prev.includes(sectionId) 
-        ? prev.filter(id => id !== sectionId)
+    setExpandedSections((prev) =>
+      prev.includes(sectionId)
+        ? prev.filter((id) => id !== sectionId)
         : [...prev, sectionId]
     );
   };
@@ -20,17 +22,27 @@ export default function Sidebar() {
   const isSectionExpanded = (sectionId) => expandedSections.includes(sectionId);
 
   return (
-    <div className="w-64 bg-gray-50 border-r border-gray-200 flex flex-col h-full">
-      {/* Multi-Channel Network Section */}
+    <motion.div
+      initial={false}
+      animate={{ width: isHovered ? 256 : 64 }}
+      transition={{ type: "spring", stiffness: 60, damping: 14 }}
+      className="bg-gray-50 border-r border-gray-200 flex flex-col h-full overflow-hidden"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      style={{ width: isHovered ? 256 : 64 }} // Optional: keep synced for layout
+    >
+      {/* Multi-Channel Network Header */}
       <div className="p-4 border-b border-gray-200">
-        <div className="flex items-center justify-between cursor-pointer">
-          <span className="text-sm font-medium text-gray-700">Multi-Channel Network</span>
-          <ChevronDown className="w-4 h-4 text-gray-500" />
-        </div>
+        {isHovered && (
+          <div className="flex items-center justify-between cursor-pointer">
+            <span className="text-sm font-medium text-gray-700">Multi-Channel Network</span>
+            <ChevronDown className="w-4 h-4 text-gray-500" />
+          </div>
+        )}
       </div>
 
-      {/* Navigation Items */}
-      <nav className="flex-1 p-4 space-y-1">
+      {/* Navigation */}
+      <nav className="flex-1 p-2 space-y-1">
         {navigationItems.map((item) => {
           const isActive = currentSection === item.id;
           const hasSubItems = item.subItems && item.subItems.length > 0;
@@ -39,7 +51,6 @@ export default function Sidebar() {
 
           return (
             <div key={item.id}>
-              {/* Main Navigation Item */}
               <button
                 className={cn(
                   "w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg transition-colors",
@@ -54,12 +65,13 @@ export default function Sidebar() {
                     navigateTo(item.id);
                   }
                 }}
+                title={!isHovered ? item.label : undefined}
               >
                 <div className="flex items-center space-x-3">
-                  <IconComponent className="w-4 h-4" />
-                  <span>{item.label}</span>
+                  <IconComponent className="w-5 h-5" />
+                  {isHovered && <span>{item.label}</span>}
                 </div>
-                {hasSubItems && (
+                {hasSubItems && isHovered && (
                   <motion.div
                     animate={{ rotate: isExpanded ? 90 : 0 }}
                     transition={{ duration: 0.2 }}
@@ -69,8 +81,7 @@ export default function Sidebar() {
                 )}
               </button>
 
-              {/* Sub Items */}
-              {hasSubItems && (
+              {hasSubItems && isHovered && (
                 <AnimatePresence>
                   {isExpanded && (
                     <motion.div
@@ -82,7 +93,7 @@ export default function Sidebar() {
                     >
                       {item.subItems.map((subItem) => {
                         const isSubActive = currentSubSection === subItem.id;
-                        
+
                         return (
                           <button
                             key={subItem.id}
@@ -106,6 +117,6 @@ export default function Sidebar() {
           );
         })}
       </nav>
-    </div>
+    </motion.div>
   );
 }
