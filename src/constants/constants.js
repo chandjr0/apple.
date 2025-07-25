@@ -87,6 +87,16 @@ export const navigationItems = [
     icon: User,
     href: "/account",
   },
+  {
+    id: "admin",
+    label: "Admin Panel",
+    icon: Settings,
+    href: "/admin",
+    subItems: [
+      { id: "team-members", label: "Team Members", href: "/team-members" },
+      { id: "teams", label: "Teams", href: "/teams" },
+    ],
+  },
 ];
 
 // Sample campaign data

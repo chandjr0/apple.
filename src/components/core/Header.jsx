@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MessageSquare,
@@ -18,7 +18,6 @@ import {
 import { languageOptions } from "@/constants/constants";
 import { cn } from "@/lib/utils";
 import NotificationPanel from "@/components/ui/NotificationPanel";
-import MessagesPanel from "@/components/ui/MessagesPanel";
 import HelpModal from "@/components/ui/HelpModal";
 
 export default function Header() {
@@ -26,8 +25,50 @@ export default function Header() {
   const [currentLanguage, setCurrentLanguage] = useState("English");
   const [notificationCount] = useState(9);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [messagesOpen, setMessagesOpen] = useState(false);
   const [helpModalOpen, setHelpModalOpen] = useState(false);
+
+  const langRef = useRef(null);
+  const notifRef = useRef(null);
+  const helpRef = useRef(null);
+
+  // Close language dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (languageDropdownOpen && langRef.current && !langRef.current.contains(event.target)) {
+        setLanguageDropdownOpen(false);
+      }
+    }
+    if (languageDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [languageDropdownOpen]);
+
+  // Close notifications panel on outside click
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (notificationsOpen && notifRef.current && !notifRef.current.contains(event.target)) {
+        setNotificationsOpen(false);
+      }
+    }
+    if (notificationsOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [notificationsOpen]);
+
+  // Close help modal on outside click
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (helpModalOpen && helpRef.current && !helpRef.current.contains(event.target)) {
+        setHelpModalOpen(false);
+      }
+    }
+    if (helpModalOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [helpModalOpen]);
 
   return (
     <>
@@ -47,7 +88,7 @@ export default function Header() {
           {/* Right side - Actions */}
           <div className="flex items-center space-x-4">
             {/* Language Dropdown */}
-            <div className="relative">
+            <div className="relative" ref={langRef}>
               <button
                 className="flex items-center space-x-2 px-3 py-2 text-sm text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
                 onClick={() => setLanguageDropdownOpen(!languageDropdownOpen)}
@@ -97,36 +138,12 @@ export default function Header() {
               </AnimatePresence>
             </div>
 
-            {/* Messages */}
-            <div className="relative">
-              <button 
-                className="relative p-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-                onClick={() => {
-                  setMessagesOpen(!messagesOpen);
-                  setNotificationsOpen(false);
-                }}
-              >
-                <MessageSquare className="w-5 h-5" />
-                {notificationCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                    {notificationCount > 9 ? "9+" : notificationCount}
-                  </span>
-                )}
-              </button>
-              
-              <MessagesPanel 
-                isOpen={messagesOpen} 
-                onClose={() => setMessagesOpen(false)} 
-              />
-            </div>
-
             {/* Notifications */}
-            <div className="relative">
+            <div className="relative" ref={notifRef}>
               <button 
                 className="p-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
                 onClick={() => {
                   setNotificationsOpen(!notificationsOpen);
-                  setMessagesOpen(false);
                 }}
               >
                 <Bell className="w-5 h-5" />
@@ -161,6 +178,7 @@ export default function Header() {
       <HelpModal 
         isOpen={helpModalOpen} 
         onClose={() => setHelpModalOpen(false)} 
+        ref={helpRef}
       />
     </>
   );
