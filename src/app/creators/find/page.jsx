@@ -108,8 +108,8 @@ export default function FindCreatorsPage() {
             </div>
           </div>
           <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center space-x-2">
-            <Heart className="w-4 h-4" />
-            <span>Saved creators ({savedCreators.size})</span>
+            <Heart className="w-4 h-4 text-gray-500" />
+            <span className="text-gray-500">Saved creators ({savedCreators.size})</span>
           </button>
         </div>
 
@@ -156,8 +156,8 @@ export default function FindCreatorsPage() {
             <div className="flex items-center space-x-2">
               <span className="text-sm text-gray-600">Sort by</span>
               <button className="flex items-center space-x-1 px-3 py-1 border border-gray-300 rounded-lg hover:bg-gray-50">
-                <span className="text-sm">Relevancy</span>
-                <ChevronDown className="w-4 h-4" />
+                <span className="text-sm text-gray-500">Relevancy</span>
+                <ChevronDown className="w-4 h-4 text-gray-500" />
               </button>
             </div>
           </div>

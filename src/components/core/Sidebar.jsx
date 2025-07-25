@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, Share2 } from "lucide-react";
 import { useNavigation } from "@/context/NavigationContext";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,18 @@ export default function Sidebar() {
   const { currentSection, currentSubSection, navigateTo, navigationItems } = useNavigation();
   const [expandedSections, setExpandedSections] = useState(["creators", "campaigns", "analytics"]);
   const [isHovered, setIsHovered] = useState(false);
+  const [showContent, setShowContent] = useState(false);
+
+  // Delay showing content
+  useEffect(() => {
+    let timeout;
+    if (isHovered) {
+      timeout = setTimeout(() => setShowContent(true), 400);
+    } else {
+      setShowContent(false);
+    }
+    return () => clearTimeout(timeout);
+  }, [isHovered]);
 
   const toggleSection = (sectionId) => {
     setExpandedSections((prev) =>
@@ -29,16 +41,33 @@ export default function Sidebar() {
       className="bg-gray-50 border-r border-gray-200 flex flex-col h-full overflow-hidden"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      style={{ width: isHovered ? 256 : 64 }} // Optional: keep synced for layout
     >
-      {/* Multi-Channel Network Header */}
-      <div className="p-4 border-b border-gray-200">
-        {isHovered && (
-          <div className="flex items-center justify-between cursor-pointer">
-            <span className="text-sm font-medium text-gray-700">Multi-Channel Network</span>
-            <ChevronDown className="w-4 h-4 text-gray-500" />
+      {/* Top Header Block */}
+      <div className="px-4 py-6 border-b border-gray-200">
+        <div className="flex items-center justify-between cursor-pointer">
+          <div className="flex items-center space-x-3">
+            <Share2 className="w-5 h-5 text-gray-500" />
+            {showContent && (
+              <motion.span
+                initial={{ opacity: 0, x: -4 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.3 }}
+                className="text-sm font-medium text-gray-700"
+              >
+                Multi-Channel Network
+              </motion.span>
+            )}
           </div>
-        )}
+          {showContent && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <ChevronDown className="w-4 h-4 text-gray-500" />
+            </motion.div>
+          )}
+        </div>
       </div>
 
       {/* Navigation */}
@@ -65,13 +94,21 @@ export default function Sidebar() {
                     navigateTo(item.id);
                   }
                 }}
-                title={!isHovered ? item.label : undefined}
+                title={!showContent ? item.label : undefined}
               >
                 <div className="flex items-center space-x-3">
                   <IconComponent className="w-5 h-5" />
-                  {isHovered && <span>{item.label}</span>}
+                  {showContent && (
+                    <motion.span
+                      initial={{ opacity: 0, x: -6 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      {item.label}
+                    </motion.span>
+                  )}
                 </div>
-                {hasSubItems && isHovered && (
+                {hasSubItems && showContent && (
                   <motion.div
                     animate={{ rotate: isExpanded ? 90 : 0 }}
                     transition={{ duration: 0.2 }}
@@ -81,7 +118,8 @@ export default function Sidebar() {
                 )}
               </button>
 
-              {hasSubItems && isHovered && (
+              {/* Sub Items */}
+              {hasSubItems && showContent && (
                 <AnimatePresence>
                   {isExpanded && (
                     <motion.div
@@ -95,8 +133,11 @@ export default function Sidebar() {
                         const isSubActive = currentSubSection === subItem.id;
 
                         return (
-                          <button
+                          <motion.button
                             key={subItem.id}
+                            initial={{ opacity: 0, x: -6 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ duration: 0.3, delay: 0.05 }}
                             className={cn(
                               "w-full flex items-center px-3 py-2 text-sm rounded-lg transition-colors",
                               isSubActive
@@ -106,7 +147,7 @@ export default function Sidebar() {
                             onClick={() => navigateTo(item.id, subItem.id)}
                           >
                             {subItem.label}
-                          </button>
+                          </motion.button>
                         );
                       })}
                     </motion.div>
