@@ -7,8 +7,13 @@ import { useNavigation } from "@/context/NavigationContext";
 import { cn } from "@/lib/utils";
 
 export default function Sidebar() {
-  const { currentSection, currentSubSection, navigateTo, navigationItems } = useNavigation();
-  const [expandedSections, setExpandedSections] = useState(["creators", "campaigns", "analytics"]);
+  const { currentSection, currentSubSection, navigateTo, navigationItems } =
+    useNavigation();
+  const [expandedSections, setExpandedSections] = useState([
+    "creators",
+    "campaigns",
+    "analytics",
+  ]);
   const [isHovered, setIsHovered] = useState(false);
   const [showContent, setShowContent] = useState(false);
 
@@ -38,7 +43,7 @@ export default function Sidebar() {
       initial={false}
       animate={{ width: isHovered ? 256 : 64 }}
       transition={{ type: "spring", stiffness: 60, damping: 14 }}
-      className="bg-gray-50 border-r border-gray-200 flex flex-col h-full overflow-hidden overflow-y-auto scrollbar-hide"
+      className="bg-gray-50 border-r border-gray-200 flex flex-col h-full overflow-hidden overflow-y-auto scrollbar-hide hidden lg:flex"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -170,4 +175,4 @@ export default function Sidebar() {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-`}</style>
+`}</style>;

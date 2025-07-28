@@ -4,32 +4,32 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export default function Modal({ 
-  isOpen, 
-  onClose, 
-  title, 
-  children, 
+export default function Modal({
+  isOpen,
+  onClose,
+  title,
+  children,
   size = "md",
-  showCloseButton = true 
+  showCloseButton = true,
 }) {
   useEffect(() => {
     if (isOpen) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     }
 
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     };
   }, [isOpen]);
 
   const sizeClasses = {
-    sm: "max-w-md",
-    md: "max-w-lg",
-    lg: "max-w-2xl",
-    xl: "max-w-4xl",
-    full: "max-w-6xl"
+    sm: "max-w-sm mx-4",
+    md: "max-w-lg mx-4",
+    lg: "max-w-2xl mx-4",
+    xl: "max-w-4xl mx-4",
+    full: "max-w-6xl mx-4",
   };
 
   if (!isOpen) return null;
@@ -60,8 +60,10 @@ export default function Modal({
           >
             {/* Header */}
             {title && (
-              <div className="flex items-center justify-between p-6 border-b border-gray-200">
-                <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+              <div className="flex items-center justify-between p-4 lg:p-6 border-b border-gray-200">
+                <h2 className="text-base lg:text-lg font-semibold text-gray-900">
+                  {title}
+                </h2>
                 {showCloseButton && (
                   <button
                     onClick={onClose}
@@ -74,12 +76,10 @@ export default function Modal({
             )}
 
             {/* Content */}
-            <div className="p-6">
-              {children}
-            </div>
+            <div className="p-4 lg:p-6">{children}</div>
           </motion.div>
         </div>
       </div>
     </AnimatePresence>
   );
-} 
+}

@@ -9,7 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@headlessui/react": "^1.7.18",
+    "@headlessui/react": "^2.2.6",
     "clsx": "^2.1.1",
     "framer-motion": "^12.23.9",
     "i18next": "^25.3.2",
