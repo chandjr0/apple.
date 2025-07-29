@@ -43,35 +43,35 @@ export default function Sidebar() {
       initial={false}
       animate={{ width: isHovered ? 256 : 64 }}
       transition={{ type: "spring", stiffness: 60, damping: 14 }}
-      className="bg-gray-50 border-r border-gray-200 flex flex-col h-full overflow-hidden overflow-y-auto scrollbar-hide hidden lg:flex"
+      className="bg-black border-r border-gray-800 flex flex-col h-screen overflow-hidden overflow-y-auto scrollbar-hide hidden lg:flex sidebar-full-height"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Top Header Block */}
-      <div className="px-4 py-6 border-b border-gray-200">
-        <div className="flex items-center justify-between cursor-pointer">
-          <div className="flex items-center space-x-3">
-            <Share2 className="w-5 h-5 text-gray-500" />
-            {showContent && (
-              <motion.span
+      <div className="px-4 py-[18px] border-b border-gray-800">
+        <div className="flex items-center justify-center cursor-pointer">
+          <div className="flex items-center justify-center">
+            {showContent ? (
+              <motion.div
                 initial={{ opacity: 0, x: -4 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3 }}
-                className="text-sm font-medium text-gray-700"
+                className="flex items-center space-x-3"
               >
-                Multi-Channel Network
-              </motion.span>
+                <img
+                  src="/apple. logo.png"
+                  alt="AppleDot Logo"
+                  className="h-8 w-auto"
+                />
+              </motion.div>
+            ) : (
+              <img
+                src="/collapsed logo.png"
+                alt="AppleDot Collapsed Logo"
+                className="h-8 w-auto"
+              />
             )}
           </div>
-          {showContent && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.3 }}
-            >
-              <ChevronDown className="w-4 h-4 text-gray-500" />
-            </motion.div>
-          )}
         </div>
       </div>
 
@@ -89,8 +89,8 @@ export default function Sidebar() {
                 className={cn(
                   "w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg transition-colors",
                   isActive && !hasSubItems
-                    ? "bg-blue-100 text-blue-700"
-                    : "text-gray-700 hover:bg-gray-100"
+                    ? "bg-gray-800 text-white"
+                    : "text-white hover:bg-gray-800"
                 )}
                 onClick={() => {
                   if (hasSubItems) {
@@ -146,8 +146,8 @@ export default function Sidebar() {
                             className={cn(
                               "w-full flex items-center px-3 py-2 text-sm rounded-lg transition-colors",
                               isSubActive
-                                ? "bg-blue-100 text-blue-700"
-                                : "text-gray-600 hover:bg-gray-100"
+                                ? "bg-gray-700 text-white"
+                                : "text-gray-300 hover:bg-gray-700"
                             )}
                             onClick={() => navigateTo(item.id, subItem.id)}
                           >
@@ -174,5 +174,11 @@ export default function Sidebar() {
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  /* Ensure sidebar takes full viewport height */
+  .sidebar-full-height {
+    min-height: 100vh;
+    height: 100vh;
   }
 `}</style>;

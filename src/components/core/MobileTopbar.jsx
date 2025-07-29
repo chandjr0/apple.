@@ -14,23 +14,21 @@ export default function MobileTopbar({ onMenuToggle, isSidebarOpen }) {
 
   return (
     <>
-      <header className="bg-white border-b border-gray-200 px-4 py-3 lg:hidden">
+      <header className="bg-black border-b border-gray-800 px-4 py-3 lg:hidden">
         <div className="flex items-center justify-between">
           {/* Left side - Menu button and Brand */}
           <div className="flex items-center space-x-3">
             <button
               onClick={onMenuToggle}
-              className="p-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 text-white hover:bg-gray-800 rounded-lg transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center space-x-2">
-              <div className="w-6 h-6 bg-black rounded-lg flex items-center justify-center">
-                <span className="text-white text-xs font-bold">AS</span>
+              <div className="w-6 h-6 bg-white rounded-lg flex items-center justify-center">
+                <span className="text-black text-xs font-bold">AS</span>
               </div>
-              <span className="text-sm font-semibold text-gray-900">
-                AppleDot
-              </span>
+              <span className="text-sm font-semibold text-white">AppleDot</span>
             </div>
           </div>
 
@@ -39,14 +37,14 @@ export default function MobileTopbar({ onMenuToggle, isSidebarOpen }) {
             {/* Search */}
             <button
               onClick={() => setSearchOpen(!searchOpen)}
-              className="p-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 text-white hover:bg-gray-800 rounded-lg transition-colors"
             >
               <Search className="w-4 h-4" />
             </button>
 
             {/* Notifications */}
             <button
-              className="p-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors relative"
+              className="p-2 text-white hover:bg-gray-800 rounded-lg transition-colors relative"
               onClick={() => setNotificationsOpen(!notificationsOpen)}
             >
               <Bell className="w-4 h-4" />
@@ -59,15 +57,15 @@ export default function MobileTopbar({ onMenuToggle, isSidebarOpen }) {
 
             {/* Help */}
             <button
-              className="p-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 text-white hover:bg-gray-800 rounded-lg transition-colors"
               onClick={() => setHelpModalOpen(true)}
             >
               <HelpCircle className="w-4 h-4" />
             </button>
 
             {/* User Profile */}
-            <div className="w-6 h-6 bg-black rounded-full flex items-center justify-center">
-              <span className="text-white text-xs font-bold">A</span>
+            <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center">
+              <span className="text-black text-xs font-bold">A</span>
             </div>
           </div>
         </div>
@@ -85,7 +83,7 @@ export default function MobileTopbar({ onMenuToggle, isSidebarOpen }) {
               <input
                 type="text"
                 placeholder="Search..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-500"
+                className="w-full pl-10 pr-4 py-2 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white placeholder-gray-400 bg-gray-800"
               />
             </div>
           </motion.div>
