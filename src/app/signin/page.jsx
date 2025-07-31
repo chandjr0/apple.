@@ -1,23 +1,48 @@
 "use client";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Mail, Lock, ArrowRight, CheckCircle } from "lucide-react";
+import { ArrowRight, CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { Form, Input, Checkbox, Button } from "antd";
 import { UserOutlined, LockOutlined } from "@ant-design/icons";
+import { useAuth } from "@/context/AuthContext";
+import { useMessageApi } from "@/context/MessageContext";
+import { apiPatterns } from "@/utils/apiUtils";
 
 export default function SignInPage() {
   const [isLoading, setIsLoading] = useState(false);
+  const { login } = useAuth();
+  const message = useMessageApi();
 
   const handleSubmit = async (values) => {
     setIsLoading(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      // Handle successful sign in here
-      console.log("Sign in successful", values);
-    }, 2000);
+    const result = await apiPatterns.post(
+      "/api/auth/signin",
+      {
+        email: values.email,
+        password: values.password,
+      },
+      message,
+      {
+        showSuccess: false, // We'll handle success manually for redirect
+        successMessage: "Sign in successful!",
+        onSuccess: (data) => {
+          // Use auth context to login
+          login(data.data.user, data.data.token);
+
+          // Show success message
+          message.success("Sign in successful! Redirecting to dashboard...");
+
+          // Redirect to dashboard after a short delay
+          setTimeout(() => {
+            window.location.href = "/analytics/overview";
+          }, 1000);
+        },
+      }
+    );
+
+    setIsLoading(false);
   };
 
   return (
