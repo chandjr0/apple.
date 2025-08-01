@@ -24,7 +24,16 @@ sellerSchema.methods.canAccess = function (resource) {
     return ['profile', 'campaigns', 'analytics', 'creators'].includes(resource);
 };
 
-// Create Seller model using discriminator
-const Seller = User.discriminator('seller', sellerSchema);
+// Create Seller model using discriminator (with check to prevent re-registration)
+let Seller;
+try {
+    Seller = mongoose.models.Seller || User.discriminator('seller', sellerSchema);
+} catch (error) {
+    if (error.message.includes('already exists')) {
+        Seller = mongoose.models.Seller;
+    } else {
+        throw error;
+    }
+}
 
 export default Seller; 

@@ -33,7 +33,7 @@ export const handleApiResponse = async (response, messageApi, options = {}) => {
                 onSuccess(data);
             }
 
-            return { success: true, data };
+            return { success: true, data: data.data, message: data.message };
         } else {
             // Error case
             const errorMsg = errorMessage || data.message || 'Operation failed';

@@ -1,33 +1,59 @@
 import mongoose from 'mongoose';
-import User from './User.js';
 
-// Team Schema
 const teamSchema = new mongoose.Schema({
-    department: {
+    name: {
         type: String,
-        required: [true, 'Department is required for team members'],
-        enum: ['management', 'operations', 'support', 'marketing', 'sales', 'technical']
+        required: [true, 'Team name is required'],
+        trim: true,
+        maxlength: [100, 'Team name cannot exceed 100 characters']
     },
-    permissions: [{
+    description: {
         type: String,
-        enum: ['manage_creators', 'manage_campaigns', 'view_analytics', 'manage_users', 'manage_finance', 'manage_content']
-    }]
+        maxlength: [500, 'Description cannot exceed 500 characters'],
+        trim: true
+    },
+    lead: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: [true, 'Team lead is required']
+    },
+    members: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+    }],
+    status: {
+        type: String,
+        enum: ['Active', 'Inactive', 'Pending'],
+        default: 'Active'
+    },
+    createdBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    }
+}, {
+    timestamps: true
 });
 
-// Add team-specific methods
-teamSchema.methods.canAccess = function (resource) {
-    const permissionMap = {
-        'creators': 'manage_creators',
-        'campaigns': 'manage_campaigns',
-        'analytics': 'view_analytics',
-        'users': 'manage_users',
-        'finance': 'manage_finance',
-        'content': 'manage_content'
-    };
-    return this.permissions && this.permissions.includes(permissionMap[resource]);
-};
+// Indexes for better performance
+teamSchema.index({ name: 1 });
+teamSchema.index({ status: 1 });
+teamSchema.index({ lead: 1 });
+teamSchema.index({ createdBy: 1 });
 
-// Create Team model using discriminator
-const Team = User.discriminator('team', teamSchema);
+// Virtual for member count
+teamSchema.virtual('memberCount').get(function () {
+    return this.members.length;
+});
+
+// Ensure virtual fields are serialized
+teamSchema.set('toJSON', {
+    virtuals: true,
+    transform: function (doc, ret) {
+        return ret;
+    }
+});
+
+const Team = mongoose.models.Team || mongoose.model('Team', teamSchema);
 
 export default Team; 

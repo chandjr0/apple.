@@ -1,6 +1,7 @@
 import { verifyToken } from '@/config/jwt';
 import User from '@/models/User';
 import connectDB from '@/config/database';
+import { NextResponse } from 'next/server';
 
 /**
  * Authentication middleware for Next.js API routes
@@ -8,15 +9,15 @@ import connectDB from '@/config/database';
  * @returns {Function} Wrapped handler with authentication
  */
 export const withAuth = (handler) => {
-    return async (req, res) => {
+    return async (request, context) => {
         try {
-            const token = req.headers.authorization?.replace('Bearer ', '');
+            const token = request.headers.get('authorization')?.replace('Bearer ', '');
 
             if (!token) {
-                return res.status(401).json({
+                return NextResponse.json({
                     success: false,
                     message: 'Access denied. No token provided.'
-                });
+                }, { status: 401 });
             }
 
             const decoded = verifyToken(token);
@@ -25,19 +26,19 @@ export const withAuth = (handler) => {
             const user = await User.findById(decoded.userId).select('-password');
 
             if (!user || !user.isActive) {
-                return res.status(401).json({
+                return NextResponse.json({
                     success: false,
                     message: 'Invalid token or user not found.'
-                });
+                }, { status: 401 });
             }
 
-            req.user = user;
-            return handler(req, res);
+            request.user = user;
+            return handler(request, context);
         } catch (error) {
-            return res.status(401).json({
+            return NextResponse.json({
                 success: false,
                 message: 'Invalid token.'
-            });
+            }, { status: 401 });
         }
     };
 };
@@ -49,15 +50,15 @@ export const withAuth = (handler) => {
  * @returns {Function} Wrapped handler with role check
  */
 export const withRole = (roles, handler) => {
-    return withAuth(async (req, res) => {
-        if (!roles.includes(req.user.role)) {
-            return res.status(403).json({
+    return withAuth(async (request, context) => {
+        if (!roles.includes(request.user.role)) {
+            return NextResponse.json({
                 success: false,
                 message: 'Access denied. Insufficient permissions.'
-            });
+            }, { status: 403 });
         }
 
-        return handler(req, res);
+        return handler(request, context);
     });
 };
 
@@ -68,15 +69,15 @@ export const withRole = (roles, handler) => {
  * @returns {Function} Wrapped handler with permission check
  */
 export const withPermission = (permission, handler) => {
-    return withAuth(async (req, res) => {
-        if (!req.user.hasPermission(permission)) {
-            return res.status(403).json({
+    return withAuth(async (request, context) => {
+        if (!request.user.hasPermission(permission)) {
+            return NextResponse.json({
                 success: false,
                 message: 'Access denied. Insufficient permissions.'
-            });
+            }, { status: 403 });
         }
 
-        return handler(req, res);
+        return handler(request, context);
     });
 };
 
@@ -88,15 +89,15 @@ export const withPermission = (permission, handler) => {
  * @returns {Function} Wrapped handler with resource access check
  */
 export const withResourceAccess = (resource, action = 'read', handler) => {
-    return withAuth(async (req, res) => {
-        if (!req.user.canAccess(resource, action)) {
-            return res.status(403).json({
+    return withAuth(async (request, context) => {
+        if (!request.user.canAccess(resource, action)) {
+            return NextResponse.json({
                 success: false,
                 message: 'Access denied. Insufficient permissions for this resource.'
-            });
+            }, { status: 403 });
         }
 
-        return handler(req, res);
+        return handler(request, context);
     });
 };
 
@@ -106,9 +107,9 @@ export const withResourceAccess = (resource, action = 'read', handler) => {
  * @returns {Function} Wrapped handler with optional auth
  */
 export const withOptionalAuth = (handler) => {
-    return async (req, res) => {
+    return async (request, context) => {
         try {
-            const token = req.headers.authorization?.replace('Bearer ', '');
+            const token = request.headers.get('authorization')?.replace('Bearer ', '');
 
             if (token) {
                 const decoded = verifyToken(token);
@@ -117,14 +118,14 @@ export const withOptionalAuth = (handler) => {
                 const user = await User.findById(decoded.userId).select('-password');
 
                 if (user && user.isActive) {
-                    req.user = user;
+                    request.user = user;
                 }
             }
 
-            return handler(req, res);
+            return handler(request, context);
         } catch (error) {
             // Continue without authentication
-            return handler(req, res);
+            return handler(request, context);
         }
     };
 }; 

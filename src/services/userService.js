@@ -18,6 +18,28 @@ export async function createUser(userData) {
     }
 }
 
+// Create team member (simplified user creation)
+export async function createTeamMember(userData) {
+    try {
+        const connectDB = await import('../config/database.js');
+        await connectDB.default();
+
+        // Set default role to team for new members
+        const teamMemberData = {
+            ...userData,
+            role: 'team',
+            isActive: true
+        };
+        const result = await User.create(teamMemberData);
+        return result;
+    } catch (error) {
+        if (error.code === 11000) {
+            throw new Error('Email already exists');
+        }
+        throw error;
+    }
+}
+
 // Get user by ID (works for all types)
 export async function getUserById(userId) {
     return await User.findById(userId);
@@ -33,7 +55,97 @@ export async function getSellers() {
 }
 
 export async function getTeamMembers() {
-    return await Team.find({ isActive: true });
+    try {
+        const connectDB = await import('../config/database.js');
+        await connectDB.default();
+
+        return await User.find({ role: 'team', isActive: true });
+    } catch (error) {
+        console.error('Error getting team members:', error);
+        throw error;
+    }
+}
+
+// Get team member by ID
+export async function getTeamMemberById(memberId) {
+    try {
+        const connectDB = await import('../config/database.js');
+        await connectDB.default();
+
+        return await User.findOne({ _id: memberId, role: 'team' });
+    } catch (error) {
+        if (error.name === 'CastError') {
+            throw new Error('Invalid team member ID');
+        }
+        throw error;
+    }
+}
+
+// Update team member
+export async function updateTeamMember(memberId, updateData) {
+    try {
+        const connectDB = await import('../config/database.js');
+        await connectDB.default();
+
+        const updatedMember = await User.findOneAndUpdate(
+            { _id: memberId, role: 'team' },
+            updateData,
+            { new: true }
+        );
+
+        if (!updatedMember) {
+            throw new Error('Team member not found');
+        }
+
+        return updatedMember;
+    } catch (error) {
+        if (error.name === 'CastError') {
+            throw new Error('Invalid team member ID');
+        }
+        throw error;
+    }
+}
+
+// Delete team member
+export async function deleteTeamMember(memberId) {
+    try {
+        const connectDB = await import('../config/database.js');
+        await connectDB.default();
+
+        const deletedMember = await User.findOneAndDelete({ _id: memberId, role: 'team' });
+
+        if (!deletedMember) {
+            throw new Error('Team member not found');
+        }
+
+        return deletedMember;
+    } catch (error) {
+        if (error.name === 'CastError') {
+            throw new Error('Invalid team member ID');
+        }
+        throw error;
+    }
+}
+
+// Get team members statistics
+export async function getTeamMembersStats() {
+    try {
+        const connectDB = await import('../config/database.js');
+        await connectDB.default();
+
+        const totalMembers = await User.countDocuments({ role: 'team' });
+        const activeMembers = await User.countDocuments({ role: 'team', isActive: true });
+        const inactiveMembers = await User.countDocuments({ role: 'team', isActive: false });
+
+        return {
+            totalMembers,
+            activeMembers,
+            inactiveMembers,
+        };
+    } catch (error) {
+        console.error('Error getting team members stats:', error);
+        throw error;
+    }
 }
 
 // Get creators by category
@@ -86,4 +198,24 @@ export async function searchUsers(query, role = null) {
     }
 
     return await User.find(searchQuery);
-} 
+}
+
+// Export all functions as a service object
+export const userService = {
+    createUser,
+    createTeamMember,
+    getUserById,
+    getCreators,
+    getSellers,
+    getTeamMembers,
+    getCreatorsByCategory,
+    getSellersByIndustry,
+    getTeamByDepartment,
+    updateUser,
+    deleteUser,
+    searchUsers,
+    getTeamMemberById,
+    updateTeamMember,
+    deleteTeamMember,
+    getTeamMembersStats,
+}; 

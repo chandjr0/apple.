@@ -99,7 +99,6 @@ export default function MyCampaignsPage() {
   const confirmDelete = () => {
     if (campaignToDelete) {
       // In a real app, this would delete the campaign
-      console.log("Deleting campaign:", campaignToDelete.id);
       setShowDeleteModal(false);
       setCampaignToDelete(null);
     }

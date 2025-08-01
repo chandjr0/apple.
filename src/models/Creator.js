@@ -32,7 +32,16 @@ creatorSchema.methods.canAccess = function (resource) {
     return ['profile', 'campaigns', 'analytics', 'earnings'].includes(resource);
 };
 
-// Create Creator model using discriminator
-const Creator = User.discriminator('creator', creatorSchema);
+// Create Creator model using discriminator (with check to prevent re-registration)
+let Creator;
+try {
+    Creator = mongoose.models.Creator || User.discriminator('creator', creatorSchema);
+} catch (error) {
+    if (error.message.includes('already exists')) {
+        Creator = mongoose.models.Creator;
+    } else {
+        throw error;
+    }
+}
 
 export default Creator; 

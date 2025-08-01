@@ -20,6 +20,8 @@
     "lucide-react": "^0.468.0",
     "mongoose": "^8.16.5",
     "next": "15.4.1",
+    "next-auth": "^5.0.0-beta.29",
+    "nodemailer": "^6.10.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-i18next": "^15.6.1",
