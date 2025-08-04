@@ -23,7 +23,7 @@ export default function CreateCampaignPage() {
     registrationEnd: "",
     campaignStart: "",
     campaignEnd: "",
-    notes: ""
+    notes: "",
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -33,15 +33,15 @@ export default function CreateCampaignPage() {
   const maxLengths = {
     name: 100,
     description: 500,
-    notes: 1000
+    notes: 1000,
   };
 
   const handleInputChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-    
+    setFormData((prev) => ({ ...prev, [field]: value }));
+
     // Clear error when user starts typing
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: "" }));
+      setErrors((prev) => ({ ...prev, [field]: "" }));
     }
   };
 
@@ -78,8 +78,12 @@ export default function CreateCampaignPage() {
 
     // Date validation
     if (formData.registrationStart && formData.registrationEnd) {
-      if (new Date(formData.registrationStart) >= new Date(formData.registrationEnd)) {
-        newErrors.registrationEnd = "Registration end date must be after start date";
+      if (
+        new Date(formData.registrationStart) >=
+        new Date(formData.registrationEnd)
+      ) {
+        newErrors.registrationEnd =
+          "Registration end date must be after start date";
       }
     }
 
@@ -90,8 +94,11 @@ export default function CreateCampaignPage() {
     }
 
     if (formData.registrationEnd && formData.campaignStart) {
-      if (new Date(formData.registrationEnd) > new Date(formData.campaignStart)) {
-        newErrors.campaignStart = "Campaign start date must be after registration end date";
+      if (
+        new Date(formData.registrationEnd) > new Date(formData.campaignStart)
+      ) {
+        newErrors.campaignStart =
+          "Campaign start date must be after registration end date";
       }
     }
 
@@ -105,23 +112,22 @@ export default function CreateCampaignPage() {
     }
 
     setIsSubmitting(true);
-    
+
     // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+
     setIsSubmitting(false);
     setShowSaveModal(true);
   };
 
   const confirmSave = () => {
     // In a real app, this would save the campaign
-    console.log("Saving campaign:", formData);
     setShowSaveModal(false);
     router.push("/campaigns/my");
   };
 
   const handleCancel = () => {
-    const hasChanges = Object.values(formData).some(value => value !== "");
+    const hasChanges = Object.values(formData).some((value) => value !== "");
     if (hasChanges) {
       setShowCancelModal(true);
     } else {
@@ -142,7 +148,7 @@ export default function CreateCampaignPage() {
     const count = getCharacterCount(field);
     const max = maxLengths[field];
     const percentage = (count / max) * 100;
-    
+
     if (percentage >= 90) return "text-red-500";
     if (percentage >= 75) return "text-yellow-500";
     return "text-gray-500";
@@ -160,8 +166,12 @@ export default function CreateCampaignPage() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Create Campaign</h1>
-            <p className="text-gray-600">Set up a new affiliate campaign for creators</p>
+            <h1 className="text-2xl font-semibold text-gray-900">
+              Create Campaign
+            </h1>
+            <p className="text-gray-600">
+              Set up a new affiliate campaign for creators
+            </p>
           </div>
         </div>
       </div>
@@ -205,7 +215,9 @@ export default function CreateCampaignPage() {
               </label>
               <textarea
                 value={formData.description}
-                onChange={(e) => handleInputChange("description", e.target.value)}
+                onChange={(e) =>
+                  handleInputChange("description", e.target.value)
+                }
                 rows={4}
                 className={cn(
                   "w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent",
@@ -220,7 +232,12 @@ export default function CreateCampaignPage() {
                     {errors.description}
                   </p>
                 )}
-                <span className={cn("text-sm", getCharacterCountColor("description"))}>
+                <span
+                  className={cn(
+                    "text-sm",
+                    getCharacterCountColor("description")
+                  )}
+                >
                   {getCharacterCount("description")}/{maxLengths.description}
                 </span>
               </div>
@@ -240,10 +257,14 @@ export default function CreateCampaignPage() {
                   <input
                     type="date"
                     value={formData.registrationStart}
-                    onChange={(e) => handleInputChange("registrationStart", e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange("registrationStart", e.target.value)
+                    }
                     className={cn(
                       "w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent",
-                      errors.registrationStart ? "border-red-300" : "border-gray-300"
+                      errors.registrationStart
+                        ? "border-red-300"
+                        : "border-gray-300"
                     )}
                   />
                   {errors.registrationStart && (
@@ -260,10 +281,14 @@ export default function CreateCampaignPage() {
                   <input
                     type="date"
                     value={formData.registrationEnd}
-                    onChange={(e) => handleInputChange("registrationEnd", e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange("registrationEnd", e.target.value)
+                    }
                     className={cn(
                       "w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent",
-                      errors.registrationEnd ? "border-red-300" : "border-gray-300"
+                      errors.registrationEnd
+                        ? "border-red-300"
+                        : "border-gray-300"
                     )}
                   />
                   {errors.registrationEnd && (
@@ -290,10 +315,14 @@ export default function CreateCampaignPage() {
                   <input
                     type="date"
                     value={formData.campaignStart}
-                    onChange={(e) => handleInputChange("campaignStart", e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange("campaignStart", e.target.value)
+                    }
                     className={cn(
                       "w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent",
-                      errors.campaignStart ? "border-red-300" : "border-gray-300"
+                      errors.campaignStart
+                        ? "border-red-300"
+                        : "border-gray-300"
                     )}
                   />
                   {errors.campaignStart && (
@@ -310,7 +339,9 @@ export default function CreateCampaignPage() {
                   <input
                     type="date"
                     value={formData.campaignEnd}
-                    onChange={(e) => handleInputChange("campaignEnd", e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange("campaignEnd", e.target.value)
+                    }
                     className={cn(
                       "w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent",
                       errors.campaignEnd ? "border-red-300" : "border-gray-300"
@@ -339,7 +370,9 @@ export default function CreateCampaignPage() {
                 placeholder="Any additional notes or requirements for creators"
               />
               <div className="flex justify-end mt-1">
-                <span className={cn("text-sm", getCharacterCountColor("notes"))}>
+                <span
+                  className={cn("text-sm", getCharacterCountColor("notes"))}
+                >
                   {getCharacterCount("notes")}/{maxLengths.notes}
                 </span>
               </div>
@@ -380,7 +413,10 @@ export default function CreateCampaignPage() {
       {showSaveModal && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex min-h-full items-center justify-center p-4">
-            <div className="fixed inset-0 bg-black bg-opacity-50 transition-opacity" onClick={() => setShowSaveModal(false)} />
+            <div
+              className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+              onClick={() => setShowSaveModal(false)}
+            />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -392,8 +428,13 @@ export default function CreateCampaignPage() {
                 <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <CheckCircle className="w-8 h-8 text-green-600" />
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Campaign Created Successfully!</h3>
-                <p className="text-gray-600 mb-6">Your campaign has been saved and is ready for creator invitations.</p>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  Campaign Created Successfully!
+                </h3>
+                <p className="text-gray-600 mb-6">
+                  Your campaign has been saved and is ready for creator
+                  invitations.
+                </p>
                 <button
                   onClick={confirmSave}
                   className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors"
@@ -410,7 +451,10 @@ export default function CreateCampaignPage() {
       {showCancelModal && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
           <div className="flex min-h-full items-center justify-center p-4">
-            <div className="fixed inset-0 bg-black bg-opacity-50 transition-opacity" onClick={() => setShowCancelModal(false)} />
+            <div
+              className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+              onClick={() => setShowCancelModal(false)}
+            />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -422,8 +466,13 @@ export default function CreateCampaignPage() {
                 <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <AlertCircle className="w-8 h-8 text-yellow-600" />
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Discard Changes?</h3>
-                <p className="text-gray-600 mb-6">You have unsaved changes. Are you sure you want to leave without saving?</p>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  Discard Changes?
+                </h3>
+                <p className="text-gray-600 mb-6">
+                  You have unsaved changes. Are you sure you want to leave
+                  without saving?
+                </p>
                 <div className="flex space-x-3">
                   <button
                     onClick={() => setShowCancelModal(false)}
@@ -448,5 +497,5 @@ export default function CreateCampaignPage() {
 }
 
 function cn(...classes) {
-  return classes.filter(Boolean).join(' ');
-} 
+  return classes.filter(Boolean).join(" ");
+}

@@ -125,12 +125,6 @@ export default function FindCreatorsPage() {
   const sendInvite = () => {
     if (creatorToInvite && inviteMessage.trim()) {
       // In a real app, this would send the invitation
-      console.log(
-        "Sending invite to:",
-        creatorToInvite.username,
-        "Message:",
-        inviteMessage
-      );
       setShowInviteModal(false);
       setCreatorToInvite(null);
       setInviteMessage("");

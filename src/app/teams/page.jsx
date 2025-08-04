@@ -1,216 +1,486 @@
 "use client";
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Users, CheckCircle, Clock, Plus } from "lucide-react";
-import Modal from "@/components/ui/Modal";
-import { Fragment } from "react";
-
-const sampleMembers = [
-  { name: "Abdul M", email: "abdul@appledotstudio.com" },
-  { name: "Sarah Chen", email: "sarah@appledotstudio.com" },
-  { name: "Mike Rodriguez", email: "mike@appledotstudio.com" },
-];
-
-const initialTeams = [
-  { name: "Growth Team", members: [sampleMembers[0], sampleMembers[1]], lead: sampleMembers[0], created: "2024-01-10", status: "Active", description: "Focuses on platform growth." },
-  { name: "Support Team", members: [sampleMembers[2]], lead: sampleMembers[2], created: "2024-03-05", status: "Active", description: "Handles user support." },
-];
+import { useState, useEffect } from "react";
+import { Button, Space, Form } from "antd";
+import { Plus, UserPlus } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useMessageApi } from "@/context/MessageContext";
+import { apiPatterns } from "@/utils/apiUtils";
+import {
+  TeamsStats,
+  TeamsTable,
+  CreateTeamModal,
+  EditTeamModal,
+  CreateMemberModal,
+  DeleteConfirmationModal,
+} from "@/components/teams";
 
 export default function TeamsPage() {
-  const [teams, setTeams] = useState(initialTeams);
+  // State management
+  const [teams, setTeams] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [stats, setStats] = useState({
+    totalTeams: 0,
+    activeTeams: 0,
+    totalMembers: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  // Modal states
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [teamName, setTeamName] = useState("");
-  const [teamDesc, setTeamDesc] = useState("");
-  const [teamLead, setTeamLead] = useState("");
-  const [teamMembers, setTeamMembers] = useState([]);
-  const [teamStatus, setTeamStatus] = useState("Active");
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showCreateMemberModal, setShowCreateMemberModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [editingTeam, setEditingTeam] = useState(null);
+  const [deletingTeam, setDeletingTeam] = useState(null);
+
+  // Form instances
+  const [createTeamForm] = Form.useForm();
+  const [editTeamForm] = Form.useForm();
+  const [createMemberForm] = Form.useForm();
+
+  // Success/Error states
   const [createError, setCreateError] = useState("");
   const [createSuccess, setCreateSuccess] = useState(false);
-  const [showAddMember, setShowAddMember] = useState(false);
-  const [newMemberName, setNewMemberName] = useState("");
-  const [newMemberEmail, setNewMemberEmail] = useState("");
-  const [addMemberError, setAddMemberError] = useState("");
-  const [members, setMembers] = useState(sampleMembers);
+  const [editError, setEditError] = useState("");
+  const [editSuccess, setEditSuccess] = useState(false);
+  const [editLoading, setEditLoading] = useState(false);
+  const [createMemberError, setCreateMemberError] = useState("");
+  const [createMemberSuccess, setCreateMemberSuccess] = useState(false);
+  const [createMemberLoading, setCreateMemberLoading] = useState(false);
+  const [createTeamLoading, setCreateTeamLoading] = useState(false);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
-  const handleCreate = (e) => {
-    e.preventDefault();
-    if (!teamName.trim()) {
-      setCreateError("Team name is required.");
-      return;
+  // Hooks
+  const { user, token } = useAuth();
+  const message = useMessageApi();
+
+  // CSS override for form fields
+  useEffect(() => {
+    const style = document.createElement("style");
+    style.textContent = `
+      .ant-input, .ant-input-password, .ant-select-selector, .ant-select-selection-search-input {
+        background-color: white !important;
+        color: black !important;
+        border-color: #d9d9d9 !important;
     }
-    if (!teamLead) {
-      setCreateError("Team lead is required.");
-      return;
+      .ant-input::placeholder, .ant-input-password::placeholder {
+        color: #bfbfbf !important;
+      }
+      .ant-select-selection-placeholder {
+        color: #bfbfbf !important;
+      }
+      .ant-select-selection-item {
+        color: black !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    return () => {
+      document.head.removeChild(style);
+    };
+  }, []);
+
+  // Load data on component mount
+  useEffect(() => {
+    if (token) {
+      loadTeams();
+      loadUsers();
+      loadStats();
     }
-    if (teamMembers.length === 0) {
-      setCreateError("At least one team member is required.");
-      return;
+  }, [token]);
+
+  // Data loading functions
+  const loadTeams = async () => {
+    try {
+      const result = await apiPatterns.authGet("/api/teams", message, token);
+      if (result.success) {
+        setTeams(result.data || []);
+      } else {
+        setTeams([]);
+      }
+    } catch (error) {
+      setTeams([]);
+    } finally {
+      setLoading(false);
     }
-    if (!teamStatus) {
-      setCreateError("Status is required.");
-      return;
-    }
-    const leadObj = sampleMembers.find(m => m.email === teamLead);
-    const memberObjs = sampleMembers.filter(m => teamMembers.includes(m.email));
-    setTeams([
-      {
-        name: teamName,
-        members: memberObjs,
-        lead: leadObj,
-        created: new Date().toISOString().slice(0, 10),
-        status: teamStatus,
-        description: teamDesc,
-      },
-      ...teams,
-    ]);
-    setCreateSuccess(true);
   };
 
-  const handleAddMember = () => {
-    if (!newMemberName.trim() || !newMemberEmail.match(/^[^@\s]+@[^@\s]+\.[^@\s]+$/)) {
-      setAddMemberError("Valid name and email required.");
-      return;
+  const loadUsers = async () => {
+    try {
+      setLoadingUsers(true);
+      const result = await apiPatterns.authGet(
+        "/api/teams/users",
+        message,
+        token
+      );
+
+      if (result.success) {
+        setUsers(result.data || []);
+      } else {
+        setUsers([]);
+      }
+    } catch (error) {
+      setUsers([]);
+    } finally {
+      setLoadingUsers(false);
     }
-    setMembers([{ name: newMemberName, email: newMemberEmail }, ...members]);
-    setAddMemberError("");
-    setNewMemberName("");
-    setNewMemberEmail("");
-    setShowAddMember(false);
   };
+
+  const loadStats = async () => {
+    try {
+      const result = await apiPatterns.authGet(
+        "/api/teams/stats",
+        message,
+        token
+      );
+      if (result.success) {
+        setStats(
+          result.data || { totalTeams: 0, activeTeams: 0, totalMembers: 0 }
+        );
+      } else {
+        setStats({ totalTeams: 0, activeTeams: 0, totalMembers: 0 });
+      }
+    } catch (error) {
+      setStats({ totalTeams: 0, activeTeams: 0, totalMembers: 0 });
+    }
+  };
+
+  // Form reset function
+  const resetForms = () => {
+    createTeamForm.resetFields();
+    editTeamForm.resetFields();
+    createMemberForm.resetFields();
+    setCreateError("");
+    setEditError("");
+    setEditLoading(false);
+    setCreateMemberError("");
+    setCreateMemberLoading(false);
+    setCreateTeamLoading(false);
+  };
+
+  // Event handlers
+  const handleCreateTeam = async (values) => {
+    setCreateError("");
+    setCreateTeamLoading(true);
+
+    try {
+      const result = await apiPatterns.authPost(
+        "/api/teams",
+        {
+          name: values.name,
+          description: values.description,
+          lead: values.lead,
+          members: values.members || [],
+          status: values.status,
+        },
+        message,
+        token,
+        {
+          showSuccess: true,
+          successMessage: "Team created successfully!",
+          onSuccess: () => {
+            setCreateSuccess(true);
+            loadTeams();
+            loadStats();
+          },
+        }
+      );
+
+      if (result.success) {
+        resetForms();
+      } else {
+        // Error message is already shown by apiPatterns
+        setCreateError(result.message || "Failed to create team");
+      }
+    } catch (error) {
+      // Network error is already shown by apiPatterns
+      setCreateError("Network error. Please try again.");
+    } finally {
+      setCreateTeamLoading(false);
+    }
+  };
+
+  const handleEditTeam = async (values) => {
+    setEditError("");
+    setEditLoading(true);
+
+    try {
+      const result = await apiPatterns.authPut(
+        `/api/teams/${editingTeam._id}`,
+        {
+          name: values.name,
+          description: values.description,
+          lead: values.lead,
+          members: values.members || [],
+          status: values.status,
+        },
+        message,
+        token,
+        {
+          showSuccess: true,
+          successMessage: "Team updated successfully!",
+          onSuccess: () => {
+            setEditSuccess(true);
+            loadTeams();
+            loadStats();
+          },
+        }
+      );
+
+      if (result.success) {
+        resetForms();
+      } else {
+        // Error message is already shown by apiPatterns
+        setEditError(result.message || "Failed to update team");
+      }
+    } catch (error) {
+      setEditError("Network error. Please try again.");
+    } finally {
+      setEditLoading(false);
+    }
+  };
+
+  const handleCreateMember = async (values) => {
+    setCreateMemberError("");
+    setCreateMemberLoading(true);
+
+    try {
+      const result = await apiPatterns.authPost(
+        "/api/users/team-members",
+        {
+          firstName: values.firstName,
+          lastName: values.lastName,
+          email: values.email,
+          password: values.password,
+          phone: values.phone,
+          location: values.location,
+        },
+        message,
+        token,
+        {
+          showSuccess: true,
+          successMessage: "Team member created successfully!",
+          onSuccess: () => {
+            setCreateMemberSuccess(true);
+            loadUsers();
+            loadStats();
+          },
+        }
+      );
+
+      if (result.success) {
+        resetForms();
+      } else {
+        // Set error message from API response
+        setCreateMemberError(result.message || "Failed to create team member");
+      }
+    } catch (error) {
+      setCreateMemberError("Network error. Please try again.");
+    } finally {
+      setCreateMemberLoading(false);
+    }
+  };
+
+  const handleDelete = (teamId) => {
+    const team = teams.find((t) => t._id === teamId);
+    setDeletingTeam(team);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!deletingTeam) return;
+
+    setDeleteLoading(true);
+    try {
+      const result = await apiPatterns.authDelete(
+        `/api/teams/${deletingTeam._id}`,
+        message,
+        token,
+        {
+          showSuccess: true,
+          successMessage: "Team deleted successfully!",
+          onSuccess: () => {
+            loadTeams();
+            loadStats();
+            closeDeleteModal();
+          },
+        }
+      );
+    } catch (error) {
+      // Handle error silently
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  const handleEdit = (team) => {
+    setEditingTeam(team);
+    editTeamForm.setFieldsValue({
+      name: team.name,
+      description: team.description || "",
+      lead: team.lead?._id || null,
+      members: team.members?.map((m) => m._id) || [],
+      status: team.status,
+    });
+    setShowEditModal(true);
+  };
+
+  // Modal close handlers
+  const closeEditModal = () => {
+    setShowEditModal(false);
+    setEditingTeam(null);
+    setEditSuccess(false);
+    resetForms();
+  };
+
+  const closeCreateModal = () => {
+    setShowCreateModal(false);
+    setCreateSuccess(false);
+    resetForms();
+  };
+
+  const closeCreateMemberModal = () => {
+    setShowCreateMemberModal(false);
+    setCreateMemberSuccess(false);
+    resetForms();
+  };
+
+  const closeDeleteModal = () => {
+    setShowDeleteModal(false);
+    setDeletingTeam(null);
+    setDeleteLoading(false);
+  };
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="p-6">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-gray-500">Loading teams...</div>
+        </div>
+      </div>
+    );
+  }
+
+  // Check if user is authenticated
+  if (!token) {
+    return (
+      <div className="p-6">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-gray-500">Please log in to access teams.</div>
+        </div>
+      </div>
+    );
+  }
+
+  // Check if user has owner role
+  if (user?.role !== "owner") {
+    return (
+      <div className="p-6">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-center">
+            <div className="text-gray-500 mb-2">Access Denied</div>
+            <div className="text-sm text-gray-400">
+              Only owners can access team management.
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Teams</h1>
-          <p className="text-gray-600 mt-2">Create and manage teams for your admin panel. Assign members and track team activity.</p>
+    <div className="p-4 sm:p-6">
+      {/* Header */}
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex-1">
+          <h1 className="text-xl sm:text-2xl font-semibold text-gray-900">
+            Teams
+          </h1>
+          <p className="text-gray-600 mt-2 text-sm sm:text-base">
+            Create and manage teams for your admin panel. Assign members and
+            track team activity.
+          </p>
         </div>
-        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2" onClick={() => setShowCreateModal(true)}>
-          <Plus className="w-5 h-5" />
-          <span>Create Team</span>
-        </button>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        {[...Array(3)].map((_, i) => (
-          <motion.div
-            key={i}
-            whileHover={{ scale: 1.03, boxShadow: "0 4px 24px rgba(0,0,0,0.08)", borderColor: "#2563eb" }}
-            className="bg-white p-4 rounded-lg border border-gray-200 transition-all cursor-pointer flex items-center justify-between"
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+          <Button
+            type="primary"
+            icon={<UserPlus className="w-4 h-4" />}
+            onClick={() => setShowCreateMemberModal(true)}
+            className="w-full sm:w-auto"
           >
-            {i === 0 && (<><div><p className="text-sm text-gray-500">Total Teams</p><p className="text-2xl font-semibold text-gray-900">{teams.length}</p></div><Users className="w-8 h-8 text-blue-600" /></>)}
-            {i === 1 && (<><div><p className="text-sm text-gray-500">Members</p><p className="text-2xl font-semibold text-gray-900">{teams.reduce((sum, t) => sum + t.members.length, 0)}</p></div><CheckCircle className="w-8 h-8 text-green-600" /></>)}
-            {i === 2 && (<><div><p className="text-sm text-gray-500">Active Teams</p><p className="text-2xl font-semibold text-gray-900">{teams.filter(t => t.status === "Active").length}</p></div><Clock className="w-8 h-8 text-orange-600" /></>)}
-          </motion.div>
-        ))}
-      </div>
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Team List</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Team Name</th>
-                <th className="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Lead</th>
-                <th className="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Members</th>
-                <th className="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Created</th>
-                <th className="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Description</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {teams.map((t) => (
-                <tr key={t.name}>
-                  <td className="px-6 py-4 whitespace-nowrap text-gray-900">{t.name}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-gray-900">{t.lead?.name}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-gray-900">{t.members.map(m => m.name).join(", ")}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-gray-900">{t.created}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-gray-900">{t.status}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-gray-900">{t.description}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            <span className="hidden sm:inline">Add Member</span>
+            <span className="sm:hidden">Add</span>
+          </Button>
+          <Button
+            type="primary"
+            icon={<Plus className="w-4 h-4" />}
+            loading={loadingUsers}
+            onClick={async () => {
+              // Ensure users are loaded before opening modal
+              if (users.length === 0) {
+                await loadUsers();
+              }
+              setShowCreateModal(true);
+            }}
+            className="w-full sm:w-auto"
+          >
+            <span className="hidden sm:inline">Create Team</span>
+            <span className="sm:hidden">Create</span>
+          </Button>
         </div>
       </div>
-      <Modal isOpen={showCreateModal} onClose={() => { setShowCreateModal(false); setCreateSuccess(false); setCreateError(""); setTeamName(""); setTeamDesc(""); setTeamLead(""); setTeamMembers([]); setTeamStatus("Active"); }} title={createSuccess ? "Success" : "Create Team"} size="sm">
-        {createSuccess ? (
-          <div className="text-center">
-            <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold mb-2">Team Created!</h2>
-            <p className="text-gray-600 mb-4">The team has been created successfully.</p>
-            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700" onClick={() => { setShowCreateModal(false); setCreateSuccess(false); setCreateError(""); setTeamName(""); setTeamDesc(""); setTeamLead(""); setTeamMembers([]); setTeamStatus("Active"); }}>
-              Close
-            </button>
-          </div>
-        ) : (
-          <form className="space-y-4" onSubmit={handleCreate}>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Team Name *</label>
-              <input type="text" value={teamName} onChange={e => setTeamName(e.target.value)} className="w-full px-3 py-2 border rounded-lg text-gray-900 border-gray-300" placeholder="Enter team name" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Team Lead *</label>
-              <select value={teamLead} onChange={e => setTeamLead(e.target.value)} className="w-full px-3 py-2 border rounded-lg text-gray-900 border-gray-300">
-                <option value="">Select team lead</option>
-                {sampleMembers.map(m => <option key={m.email} value={m.email}>{m.name}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Members *</label>
-              <div className="border rounded-lg px-3 py-2 bg-white">
-                {members.map(m => (
-                  <label key={m.email} className="flex items-center space-x-2 py-1 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={teamMembers.includes(m.email)}
-                      onChange={e => {
-                        if (e.target.checked) setTeamMembers([...teamMembers, m.email]);
-                        else setTeamMembers(teamMembers.filter(email => email !== m.email));
-                      }}
-                    />
-                    <span className="text-gray-900">{m.name} <span className="text-xs text-gray-500">({m.email})</span></span>
-                  </label>
-                ))}
-                <button type="button" className="mt-2 text-blue-600 hover:underline text-sm" onClick={() => setShowAddMember(true)}>
-                  + Add New Member
-                </button>
-                {showAddMember && (
-                  <div className="mt-2 space-y-2">
-                    <input type="text" value={newMemberName} onChange={e => setNewMemberName(e.target.value)} className="w-full px-2 py-1 border rounded text-gray-900 border-gray-300" placeholder="Name" />
-                    <input type="email" value={newMemberEmail} onChange={e => setNewMemberEmail(e.target.value)} className="w-full px-2 py-1 border rounded text-gray-900 border-gray-300" placeholder="Email" />
-                    {addMemberError && <p className="text-xs text-red-600">{addMemberError}</p>}
-                    <div className="flex space-x-2">
-                      <button type="button" className="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm" onClick={handleAddMember}>Add</button>
-                      <button type="button" className="px-3 py-1 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 text-sm" onClick={() => { setShowAddMember(false); setAddMemberError(""); }}>Cancel</button>
-                    </div>
-                  </div>
-                )}
-              </div>
-              <p className="text-xs text-gray-500 mt-1">Check to select members. Use '+ Add New Member' to add more.</p>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Status *</label>
-              <select value={teamStatus} onChange={e => setTeamStatus(e.target.value)} className="w-full px-3 py-2 border rounded-lg text-gray-900 border-gray-300">
-                <option value="Active">Active</option>
-                <option value="Pending">Pending</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-              <textarea value={teamDesc} onChange={e => setTeamDesc(e.target.value)} rows={2} className="w-full px-3 py-2 border rounded-lg text-gray-900 border-gray-300" placeholder="Describe the team's purpose" />
-            </div>
-            {createError && <p className="text-sm text-red-600 mt-1">{createError}</p>}
-            <div className="flex justify-end space-x-2 pt-2">
-              <button type="button" className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300" onClick={() => setShowCreateModal(false)}>
-                Cancel
-              </button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                Create
-              </button>
-            </div>
-          </form>
-        )}
-      </Modal>
+
+      {/* Stats Component */}
+      <TeamsStats stats={stats} />
+
+      {/* Teams Table Component */}
+      <TeamsTable teams={teams} onEdit={handleEdit} onDelete={handleDelete} />
+
+      {/* Create Team Modal Component */}
+      <CreateTeamModal
+        isOpen={showCreateModal}
+        onClose={closeCreateModal}
+        onSubmit={handleCreateTeam}
+        users={users}
+        success={createSuccess}
+        error={createError}
+        form={createTeamForm}
+        loading={createTeamLoading}
+      />
+
+      {/* Edit Team Modal Component */}
+      <EditTeamModal
+        isOpen={showEditModal}
+        onClose={closeEditModal}
+        onSubmit={handleEditTeam}
+        users={users}
+        success={editSuccess}
+        error={editError}
+        form={editTeamForm}
+        loading={editLoading}
+      />
+
+      {/* Create Team Member Modal Component */}
+      <CreateMemberModal
+        isOpen={showCreateMemberModal}
+        onClose={closeCreateMemberModal}
+        onSubmit={handleCreateMember}
+        success={createMemberSuccess}
+        error={createMemberError}
+        form={createMemberForm}
+        loading={createMemberLoading}
+      />
+
+      {/* Delete Confirmation Modal Component */}
+      <DeleteConfirmationModal
+        isOpen={showDeleteModal}
+        onClose={closeDeleteModal}
+        onConfirm={confirmDelete}
+        teamName={deletingTeam?.name || ""}
+        loading={deleteLoading}
+      />
     </div>
   );
-} 
+}
