@@ -4,42 +4,42 @@ import nodemailer from 'nodemailer';
  * Email service for sending notifications
  */
 class EmailService {
-    constructor() {
-        // Verify environment variables are available
-        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-            console.error('Email configuration missing: EMAIL_USER or EMAIL_PASS not set');
-        }
-
-        this.transporter = nodemailer.createTransporter({
-            service: 'gmail',
-            auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS,
-            },
-            secure: true,
-            port: 465,
-        });
+  constructor() {
+    // Verify environment variables are available
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      console.error('Email configuration missing: EMAIL_USER or EMAIL_PASS not set');
     }
 
-    /**
-     * Send welcome email to new team member
-     * @param {Object} userData - User data including email, firstName, lastName, password
-     * @returns {Promise<Object>} Email sending result
-     */
-    async sendWelcomeEmail(userData) {
-        try {
-            const { email, firstName, lastName, password } = userData;
+    this.transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+      secure: true,
+      port: 465,
+    });
+  }
 
-            // Validate email configuration
-            if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-                throw new Error('Email configuration not found. Please check EMAIL_USER and EMAIL_PASS environment variables.');
-            }
+  /**
+   * Send welcome email to new team member
+   * @param {Object} userData - User data including email, firstName, lastName, password
+   * @returns {Promise<Object>} Email sending result
+   */
+  async sendWelcomeEmail(userData) {
+    try {
+      const { email, firstName, lastName, password } = userData;
 
-            const mailOptions = {
-                from: process.env.EMAIL_USER,
-                to: email,
-                subject: 'Welcome to AppleDot Studio - Your Account Credentials',
-                html: `
+      // Validate email configuration
+      if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        throw new Error('Email configuration not found. Please check EMAIL_USER and EMAIL_PASS environment variables.');
+      }
+
+      const mailOptions = {
+        from: process.env.EMAIL_USER,
+        to: email,
+        subject: 'Welcome to AppleDot Studio - Your Account Credentials',
+        html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
             <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
               <h1 style="margin: 0; font-size: 28px;">Welcome to AppleDot Studio!</h1>
@@ -103,36 +103,36 @@ class EmailService {
             </div>
           </div>
         `,
-            };
+      };
 
-            const result = await this.transporter.sendMail(mailOptions);
-            console.log('Welcome email sent successfully to:', email);
-            return { success: true, messageId: result.messageId };
-        } catch (error) {
-            console.error('Error sending welcome email:', error);
-            return { success: false, error: error.message };
-        }
+      const result = await this.transporter.sendMail(mailOptions);
+      console.log('Welcome email sent successfully to:', email);
+      return { success: true, messageId: result.messageId };
+    } catch (error) {
+      console.error('Error sending welcome email:', error);
+      return { success: false, error: error.message };
     }
+  }
 
-    /**
-     * Send notification email to admin about new team member
-     * @param {Object} userData - User data including email, firstName, lastName
-     * @returns {Promise<Object>} Email sending result
-     */
-    async sendAdminNotification(userData) {
-        try {
-            const { email, firstName, lastName } = userData;
+  /**
+   * Send notification email to admin about new team member
+   * @param {Object} userData - User data including email, firstName, lastName
+   * @returns {Promise<Object>} Email sending result
+   */
+  async sendAdminNotification(userData) {
+    try {
+      const { email, firstName, lastName } = userData;
 
-            // Validate email configuration
-            if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-                throw new Error('Email configuration not found. Please check EMAIL_USER and EMAIL_PASS environment variables.');
-            }
+      // Validate email configuration
+      if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        throw new Error('Email configuration not found. Please check EMAIL_USER and EMAIL_PASS environment variables.');
+      }
 
-            const mailOptions = {
-                from: process.env.EMAIL_USER,
-                to: process.env.EMAIL_USER, // Send to admin email
-                subject: 'New Team Member Created - AppleDot Studio',
-                html: `
+      const mailOptions = {
+        from: process.env.EMAIL_USER,
+        to: process.env.EMAIL_USER, // Send to admin email
+        subject: 'New Team Member Created - AppleDot Studio',
+        html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
             <div style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
               <h1 style="margin: 0; font-size: 28px;">New Team Member Created</h1>
@@ -176,16 +176,16 @@ class EmailService {
             </div>
           </div>
         `,
-            };
+      };
 
-            const result = await this.transporter.sendMail(mailOptions);
-            console.log('Admin notification sent successfully');
-            return { success: true, messageId: result.messageId };
-        } catch (error) {
-            console.error('Error sending admin notification:', error);
-            return { success: false, error: error.message };
-        }
+      const result = await this.transporter.sendMail(mailOptions);
+      console.log('Admin notification sent successfully');
+      return { success: true, messageId: result.messageId };
+    } catch (error) {
+      console.error('Error sending admin notification:', error);
+      return { success: false, error: error.message };
     }
+  }
 }
 
 // Create and export a singleton instance
