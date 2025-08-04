@@ -38,15 +38,15 @@ export async function createTeamMember(userData) {
         // Send welcome email to the new team member
         try {
             const emailService = await import('./emailService.js');
-            await emailService.default.sendWelcomeEmail({
+
+            const welcomeResult = await emailService.default.sendWelcomeEmail({
                 email: userData.email,
                 firstName: userData.firstName,
                 lastName: userData.lastName,
                 password: userData.password
             });
 
-            // Send admin notification
-            await emailService.default.sendAdminNotification({
+            const adminResult = await emailService.default.sendAdminNotification({
                 email: userData.email,
                 firstName: userData.firstName,
                 lastName: userData.lastName
