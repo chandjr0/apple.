@@ -24,13 +24,38 @@ export async function createTeamMember(userData) {
         const connectDB = await import('../config/database.js');
         await connectDB.default();
 
-        // Set default role to team for new members
+        // Import User model
+        const { User } = await import('../models/index.js');
+
+        // Create team member with role 'team'
         const teamMemberData = {
             ...userData,
             role: 'team',
             isActive: true
         };
         const result = await User.create(teamMemberData);
+
+        // Send welcome email to the new team member
+        try {
+            const emailService = await import('./emailService.js');
+            await emailService.default.sendWelcomeEmail({
+                email: userData.email,
+                firstName: userData.firstName,
+                lastName: userData.lastName,
+                password: userData.password
+            });
+
+            // Send admin notification
+            await emailService.default.sendAdminNotification({
+                email: userData.email,
+                firstName: userData.firstName,
+                lastName: userData.lastName
+            });
+        } catch (emailError) {
+            console.error('Email sending failed:', emailError);
+            // Don't fail the user creation if email fails
+        }
+
         return result;
     } catch (error) {
         if (error.code === 11000) {
@@ -59,6 +84,7 @@ export async function getTeamMembers() {
         const connectDB = await import('../config/database.js');
         await connectDB.default();
 
+        const { User } = await import('../models/index.js');
         return await User.find({ role: 'team', isActive: true });
     } catch (error) {
         console.error('Error getting team members:', error);
@@ -72,6 +98,7 @@ export async function getTeamMemberById(memberId) {
         const connectDB = await import('../config/database.js');
         await connectDB.default();
 
+        const { User } = await import('../models/index.js');
         return await User.findOne({ _id: memberId, role: 'team' });
     } catch (error) {
         if (error.name === 'CastError') {
@@ -87,6 +114,7 @@ export async function updateTeamMember(memberId, updateData) {
         const connectDB = await import('../config/database.js');
         await connectDB.default();
 
+        const { User } = await import('../models/index.js');
         const updatedMember = await User.findOneAndUpdate(
             { _id: memberId, role: 'team' },
             updateData,
@@ -112,6 +140,7 @@ export async function deleteTeamMember(memberId) {
         const connectDB = await import('../config/database.js');
         await connectDB.default();
 
+        const { User } = await import('../models/index.js');
         const deletedMember = await User.findOneAndDelete({ _id: memberId, role: 'team' });
 
         if (!deletedMember) {
