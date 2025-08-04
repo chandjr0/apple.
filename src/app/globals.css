@@ -44,3 +44,87 @@ body {
 body.sidebar-open {
   overflow: hidden;
 }
+
+/* Ant Design Dark Theme Overrides */
+.ant-form-item-label > label {
+  color: #d1d5db !important;
+}
+
+.ant-input,
+.ant-input-password {
+  background-color: #1f2937 !important;
+  border-color: #374151 !important;
+  color: #ffffff !important;
+  border-width: 1px !important;
+}
+
+.ant-input::placeholder,
+.ant-input-password::placeholder {
+  color: #9ca3af !important;
+}
+
+/* Removed hover effects */
+
+.ant-input:focus,
+.ant-input-password:focus,
+.ant-input-focused,
+.ant-input-password-focused {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
+}
+
+.ant-checkbox-wrapper {
+  color: #d1d5db !important;
+}
+
+.ant-checkbox {
+  background-color: transparent !important;
+}
+
+.ant-checkbox-inner {
+  background-color: #1f2937 !important;
+  border-color: #374151 !important;
+  border-width: 1px !important;
+}
+
+.ant-checkbox-checked .ant-checkbox-inner {
+  background-color: #3b82f6 !important;
+  border-color: #3b82f6 !important;
+}
+
+.ant-btn-primary {
+  background-color: #2563eb !important;
+  border-color: #2563eb !important;
+}
+
+.ant-btn-primary:hover {
+  background-color: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+}
+
+.ant-btn-primary:focus {
+  background-color: #2563eb !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
+}
+
+.ant-form-item-explain-error {
+  color: #ef4444 !important;
+}
+
+/* Additional dark theme fixes */
+.ant-input-affix-wrapper {
+  background-color: #1f2937 !important;
+  border-color: #374151 !important;
+  border-width: 1px !important;
+}
+
+.ant-input-affix-wrapper:hover {
+  border-color: #374151 !important;
+}
+
+.ant-input-affix-wrapper:focus,
+.ant-input-affix-wrapper-focused {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
+}

@@ -1,125 +1,400 @@
 "use client";
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Users, CheckCircle, Clock, UserPlus, Mail } from "lucide-react";
-import Modal from "@/components/ui/Modal";
-
-const initialMembers = [
-  { name: "Abdul M", email: "abdul@appledotstudio.com", role: "Admin", status: "Active", joined: "2024-01-15" },
-  { name: "Sarah Chen", email: "sarah@appledotstudio.com", role: "Editor", status: "Active", joined: "2024-03-20" },
-  { name: "Mike Rodriguez", email: "mike@appledotstudio.com", role: "Viewer", status: "Pending", joined: "2024-06-10" },
-];
+import { useState, useEffect } from "react";
+import { Button, Space, Form } from "antd";
+import { Plus, UserPlus } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useMessageApi } from "@/context/MessageContext";
+import { apiPatterns } from "@/utils/apiUtils";
+import {
+  TeamMembersStats,
+  TeamMembersTable,
+  EditMemberModal,
+  DeleteConfirmationModal,
+} from "@/components/team-members";
+import { CreateMemberModal } from "@/components/teams";
 
 export default function TeamMembersPage() {
-  const [members, setMembers] = useState(initialMembers);
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState("Viewer");
-  const [inviteError, setInviteError] = useState("");
-  const [inviteSuccess, setInviteSuccess] = useState(false);
+  // State management
+  const [members, setMembers] = useState([]);
+  const [stats, setStats] = useState({
+    totalMembers: 0,
+    activeMembers: 0,
+    inactiveMembers: 0,
+  });
+  const [loading, setLoading] = useState(true);
 
-  const handleInvite = (e) => {
-    e.preventDefault();
-    if (!inviteEmail.match(/^[^@\s]+@[^@\s]+\.[^@\s]+$/)) {
-      setInviteError("Please enter a valid email address.");
-      return;
+  // Modal states
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [editingMember, setEditingMember] = useState(null);
+  const [deletingMember, setDeletingMember] = useState(null);
+
+  // Form instances
+  const [createMemberForm] = Form.useForm();
+  const [editMemberForm] = Form.useForm();
+
+  // Success/Error states
+  const [createError, setCreateError] = useState("");
+  const [createSuccess, setCreateSuccess] = useState(false);
+  const [editError, setEditError] = useState("");
+  const [editSuccess, setEditSuccess] = useState(false);
+  const [createLoading, setCreateLoading] = useState(false);
+  const [editLoading, setEditLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  // Hooks
+  const { user, token } = useAuth();
+  const message = useMessageApi();
+
+  // CSS override for form fields
+  useEffect(() => {
+    const style = document.createElement("style");
+    style.textContent = `
+      .ant-input, .ant-input-password, .ant-select-selector, .ant-select-selection-search-input {
+        background-color: white !important;
+        color: black !important;
+        border-color: #d9d9d9 !important;
+      }
+      .ant-input::placeholder, .ant-input-password::placeholder {
+        color: #bfbfbf !important;
+      }
+      .ant-select-selection-placeholder {
+        color: #bfbfbf !important;
+      }
+      .ant-select-selection-item {
+        color: black !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    return () => {
+      document.head.removeChild(style);
+    };
+  }, []);
+
+  // Load data on component mount
+  useEffect(() => {
+    if (token) {
+      loadMembers();
+      loadStats();
     }
-    setMembers([
-      { name: inviteEmail.split("@")[0], email: inviteEmail, role: inviteRole, status: "Pending", joined: new Date().toISOString().slice(0, 10) },
-      ...members,
-    ]);
-    setInviteSuccess(true);
+  }, [token]);
+
+  // Data loading functions
+  const loadMembers = async () => {
+    try {
+      const result = await apiPatterns.authGet(
+        "/api/users/team-members",
+        message,
+        token
+      );
+      if (result.success) {
+        setMembers(result.data || []);
+      } else {
+        setMembers([]);
+      }
+    } catch (error) {
+      setMembers([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  return (
-    <div className="p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Team Members</h1>
-          <p className="text-gray-600 mt-2">Manage your admin team, invite new members, and assign roles.</p>
+  const loadStats = async () => {
+    try {
+      const result = await apiPatterns.authGet(
+        "/api/users/team-members/stats",
+        message,
+        token
+      );
+      if (result.success) {
+        setStats(
+          result.data || {
+            totalMembers: 0,
+            activeMembers: 0,
+            inactiveMembers: 0,
+          }
+        );
+      } else {
+        setStats({ totalMembers: 0, activeMembers: 0, inactiveMembers: 0 });
+      }
+    } catch (error) {
+      setStats({ totalMembers: 0, activeMembers: 0, inactiveMembers: 0 });
+    }
+  };
+
+  // Form reset function
+  const resetForms = () => {
+    createMemberForm.resetFields();
+    editMemberForm.resetFields();
+    setCreateError("");
+    setEditError("");
+    setCreateLoading(false);
+    setEditLoading(false);
+  };
+
+  // Event handlers
+  const handleCreateMember = async (values) => {
+    setCreateError("");
+    setCreateLoading(true);
+
+    try {
+      const result = await apiPatterns.authPost(
+        "/api/users/team-members",
+        {
+          firstName: values.firstName,
+          lastName: values.lastName,
+          email: values.email,
+          password: values.password,
+          phone: values.phone,
+          location: values.location,
+        },
+        message,
+        token,
+        {
+          showSuccess: true,
+          successMessage: "Team member created successfully!",
+          onSuccess: () => {
+            setCreateSuccess(true);
+            loadMembers();
+            loadStats();
+          },
+        }
+      );
+
+      if (result.success) {
+        resetForms();
+      } else {
+        // Error message is already shown by apiPatterns
+        setCreateError(result.message || "Failed to create team member");
+      }
+    } catch (error) {
+      setCreateError("Network error. Please try again.");
+    } finally {
+      setCreateLoading(false);
+    }
+  };
+
+  const handleEditMember = async (values) => {
+    setEditError("");
+    setEditLoading(true);
+
+    try {
+      const result = await apiPatterns.authPut(
+        `/api/users/team-members/${editingMember._id}`,
+        values,
+        message,
+        token,
+        {
+          showSuccess: true,
+          successMessage: "Team member updated successfully!",
+          onSuccess: () => {
+            setEditSuccess(true);
+            loadMembers();
+            loadStats();
+          },
+        }
+      );
+
+      if (result.success) {
+        resetForms();
+      } else {
+        // Error message is already shown by apiPatterns
+        setEditError(result.message || "Failed to update team member");
+      }
+    } catch (error) {
+      // Network error is already shown by apiPatterns
+      setEditError("Network error. Please try again.");
+    } finally {
+      setEditLoading(false);
+    }
+  };
+
+  const handleDelete = (memberId) => {
+    const member = members.find((m) => m._id === memberId);
+    setDeletingMember(member);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!deletingMember) return;
+
+    setDeleteLoading(true);
+    try {
+      const result = await apiPatterns.authDelete(
+        `/api/users/team-members/${deletingMember._id}`,
+        message,
+        token,
+        {
+          showSuccess: true,
+          successMessage: "Team member deleted successfully!",
+          onSuccess: () => {
+            loadMembers();
+            loadStats();
+            closeDeleteModal();
+          },
+        }
+      );
+    } catch (error) {
+      // Handle error silently
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  const handleEdit = (member) => {
+    setEditingMember(member);
+    editMemberForm.setFieldsValue({
+      firstName: member.firstName,
+      lastName: member.lastName,
+      email: member.email,
+      phone: member.phone || "",
+      location: member.location || "",
+      isActive: member.isActive,
+    });
+    setShowEditModal(true);
+  };
+
+  // Modal close handlers
+  const closeEditModal = () => {
+    setShowEditModal(false);
+    setEditingMember(null);
+    setEditSuccess(false);
+    resetForms();
+  };
+
+  const closeCreateModal = () => {
+    setShowCreateModal(false);
+    setCreateSuccess(false);
+    resetForms();
+  };
+
+  const closeDeleteModal = () => {
+    setShowDeleteModal(false);
+    setDeletingMember(null);
+    setDeleteLoading(false);
+  };
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="p-6">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-gray-500">Loading team members...</div>
         </div>
-        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2" onClick={() => setShowAddModal(true)}>
-          <UserPlus className="w-5 h-5" />
-          <span>Add Team Member</span>
-        </button>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-        {[...Array(4)].map((_, i) => (
-          <motion.div
-            key={i}
-            whileHover={{ scale: 1.03, boxShadow: "0 4px 24px rgba(0,0,0,0.08)", borderColor: "#2563eb" }}
-            className="bg-white p-4 rounded-lg border border-gray-200 transition-all cursor-pointer flex items-center justify-between"
-          >
-            {i === 0 && (<><div><p className="text-sm text-gray-500">Total Members</p><p className="text-2xl font-semibold text-gray-900">{members.length}</p></div><Users className="w-8 h-8 text-blue-600" /></>)}
-            {i === 1 && (<><div><p className="text-sm text-gray-500">Active</p><p className="text-2xl font-semibold text-gray-900">{members.filter(m => m.status === "Active").length}</p></div><CheckCircle className="w-8 h-8 text-green-600" /></>)}
-            {i === 2 && (<><div><p className="text-sm text-gray-500">Pending Invites</p><p className="text-2xl font-semibold text-gray-900">{members.filter(m => m.status === "Pending").length}</p></div><Clock className="w-8 h-8 text-orange-600" /></>)}
-            {i === 3 && (<><div><p className="text-sm text-gray-500">Teams</p><p className="text-2xl font-semibold text-gray-900">2</p></div><Users className="w-8 h-8 text-purple-600" /></>)}
-          </motion.div>
-        ))}
-      </div>
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Team Member List</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                <th className="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Email</th>
-                <th className="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Role</th>
-                <th className="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Joined</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {members.map((m) => (
-                <tr key={m.email}>
-                  <td className="px-6 py-4 whitespace-nowrap text-gray-900">{m.name}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-gray-900">{m.email}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-gray-900">{m.role}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-gray-900">{m.status}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-gray-900">{m.joined}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <Modal isOpen={showAddModal} onClose={() => { setShowAddModal(false); setInviteSuccess(false); setInviteError(""); setInviteEmail(""); }} title={inviteSuccess ? "Success" : "Add Team Member"} size="sm">
-        {inviteSuccess ? (
-          <div className="text-center">
-            <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold mb-2">Invitation Sent!</h2>
-            <p className="text-gray-600 mb-4">The team member has been invited by email.</p>
-            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700" onClick={() => { setShowAddModal(false); setInviteSuccess(false); setInviteError(""); setInviteEmail(""); }}>
-              Close
-            </button>
+    );
+  }
+
+  // Check if user is authenticated
+  if (!token) {
+    return (
+      <div className="p-6">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-gray-500">
+            Please log in to access team members.
           </div>
-        ) : (
-          <form className="space-y-4" onSubmit={handleInvite}>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
-              <input type="email" value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} className="w-full px-3 py-2 border rounded-lg text-gray-900 border-gray-300" placeholder="Enter email address" />
-              {inviteError && <p className="text-sm text-red-600 mt-1">{inviteError}</p>}
+        </div>
+      </div>
+    );
+  }
+
+  // Check if user has appropriate role to view team members
+  if (!user || !["owner", "creator", "seller", "team"].includes(user.role)) {
+    return (
+      <div className="p-6">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-center">
+            <div className="text-gray-500 mb-2">Access Denied</div>
+            <div className="text-sm text-gray-400">
+              You don't have permission to access team member management.
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-              <select value={inviteRole} onChange={e => setInviteRole(e.target.value)} className="w-full px-3 py-2 border rounded-lg text-gray-900 border-gray-300">
-                <option value="Admin">Admin</option>
-                <option value="Editor">Editor</option>
-                <option value="Viewer">Viewer</option>
-              </select>
-            </div>
-            <div className="flex justify-end space-x-2 pt-2">
-              <button type="button" className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300" onClick={() => setShowAddModal(false)}>
-                Cancel
-              </button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                Invite
-              </button>
-            </div>
-          </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-4 sm:p-6">
+      {/* Header */}
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex-1">
+          <h1 className="text-xl sm:text-2xl font-semibold text-gray-900">
+            Team Members
+          </h1>
+          <p className="text-gray-600 mt-2 text-sm sm:text-base">
+            Manage your team members and create teams. Add, edit, and remove
+            team members from your organization.
+          </p>
+        </div>
+        {user?.role === "owner" && (
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+            <Button
+              type="primary"
+              icon={<UserPlus className="w-4 h-4" />}
+              onClick={() => setShowCreateModal(true)}
+              className="w-full sm:w-auto"
+            >
+              <span className="hidden sm:inline">Create Team Member</span>
+              <span className="sm:hidden">Create</span>
+            </Button>
+          </div>
         )}
-      </Modal>
+      </div>
+
+      {/* Stats Component */}
+      <TeamMembersStats stats={stats} />
+
+      {/* Team Members Table Component */}
+      <TeamMembersTable
+        members={members}
+        onEdit={user?.role === "owner" ? handleEdit : () => {}}
+        onDelete={user?.role === "owner" ? handleDelete : () => {}}
+        userRole={user?.role}
+      />
+
+      {/* Create Team Member Modal Component - Only for owners */}
+      {user?.role === "owner" && (
+        <CreateMemberModal
+          isOpen={showCreateModal}
+          onClose={closeCreateModal}
+          onSubmit={handleCreateMember}
+          success={createSuccess}
+          error={createError}
+          form={createMemberForm}
+          loading={createLoading}
+        />
+      )}
+
+      {/* Edit Member Modal Component - Only for owners */}
+      {user?.role === "owner" && (
+        <EditMemberModal
+          isOpen={showEditModal}
+          onClose={closeEditModal}
+          onSubmit={handleEditMember}
+          success={editSuccess}
+          error={editError}
+          form={editMemberForm}
+          loading={editLoading}
+        />
+      )}
+
+      {/* Delete Confirmation Modal Component - Only for owners */}
+      {user?.role === "owner" && (
+        <DeleteConfirmationModal
+          isOpen={showDeleteModal}
+          onClose={closeDeleteModal}
+          onConfirm={confirmDelete}
+          memberName={
+            deletingMember
+              ? `${deletingMember.firstName} ${deletingMember.lastName}`
+              : ""
+          }
+          loading={deleteLoading}
+        />
+      )}
     </div>
   );
-} 
+}
