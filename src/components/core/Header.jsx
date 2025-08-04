@@ -12,18 +12,23 @@ import {
   Mail,
   Phone,
   MapPin,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import NotificationPanel from "@/components/ui/NotificationPanel";
 import HelpModal from "@/components/ui/HelpModal";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Header() {
   const [notificationCount] = useState(9);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [helpModalOpen, setHelpModalOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const { user, logout } = useAuth();
 
   const notifRef = useRef(null);
   const helpRef = useRef(null);
+  const userMenuRef = useRef(null);
 
   // Close notifications panel on outside click
   useEffect(() => {
@@ -58,6 +63,23 @@ export default function Header() {
     }
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [helpModalOpen]);
+
+  // Close user menu on outside click
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        userMenuOpen &&
+        userMenuRef.current &&
+        !userMenuRef.current.contains(event.target)
+      ) {
+        setUserMenuOpen(false);
+      }
+    }
+    if (userMenuOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [userMenuOpen]);
 
   return (
     <>
@@ -103,13 +125,52 @@ export default function Header() {
             </button>
 
             {/* User Profile */}
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-black rounded-full flex items-center justify-center">
-                <span className="text-white text-sm font-bold">A</span>
-              </div>
-              <span className="text-sm font-medium text-gray-900">
-                Appledot Studio
-              </span>
+            <div className="relative" ref={userMenuRef}>
+              <button
+                onClick={() => setUserMenuOpen(!userMenuOpen)}
+                className="flex items-center space-x-2 p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <div className="w-8 h-8 bg-black rounded-full flex items-center justify-center">
+                  <span className="text-white text-sm font-bold">
+                    {user?.firstName?.charAt(0) || "U"}
+                  </span>
+                </div>
+                <span className="text-sm font-medium text-gray-900">
+                  {user?.firstName || "User"}
+                </span>
+              </button>
+
+              {/* User Menu Dropdown */}
+              <AnimatePresence>
+                {userMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                    transition={{ duration: 0.2 }}
+                    className="absolute right-0 top-full mt-2 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden z-50 w-48"
+                  >
+                    <div className="p-3 border-b border-gray-100">
+                      <p className="text-sm font-medium text-gray-900">
+                        {user?.getFullName?.() ||
+                          `${user?.firstName} ${user?.lastName}`}
+                      </p>
+                      <p className="text-xs text-gray-500 capitalize">
+                        {user?.role || "User"}
+                      </p>
+                    </div>
+                    <div className="p-1">
+                      <button
+                        onClick={logout}
+                        className="w-full flex items-center space-x-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </div>

@@ -1,19 +1,19 @@
 "use client";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  HelpCircle, 
-  BookOpen, 
-  MessageCircle, 
-  Phone, 
-  Mail, 
+import {
+  HelpCircle,
+  BookOpen,
+  MessageCircle,
+  Phone,
+  Mail,
   Search,
   ChevronRight,
   ExternalLink,
   FileText,
   Video,
   Users,
-  Settings
+  Settings,
 } from "lucide-react";
 
 const helpCategories = [
@@ -26,8 +26,8 @@ const helpCategories = [
       "Welcome to Appledot Studio Partner Center",
       "Setting up your first campaign",
       "Understanding the dashboard",
-      "Inviting your first creator"
-    ]
+      "Inviting your first creator",
+    ],
   },
   {
     id: "campaigns",
@@ -38,8 +38,8 @@ const helpCategories = [
       "Creating a new campaign",
       "Setting commission rates for creators",
       "Campaign approval process",
-      "Tracking campaign performance"
-    ]
+      "Tracking campaign performance",
+    ],
   },
   {
     id: "creators",
@@ -50,8 +50,8 @@ const helpCategories = [
       "Finding the right creators",
       "Sending creator invitations",
       "Managing partnerships",
-      "Creator analytics and insights"
-    ]
+      "Creator analytics and insights",
+    ],
   },
   {
     id: "analytics",
@@ -62,9 +62,9 @@ const helpCategories = [
       "Understanding analytics dashboard",
       "Revenue tracking",
       "Creator performance metrics",
-      "Exporting reports"
-    ]
-  }
+      "Exporting reports",
+    ],
+  },
 ];
 
 const quickActions = [
@@ -72,26 +72,26 @@ const quickActions = [
     title: "Contact Support",
     description: "Get help from our support team",
     icon: MessageCircle,
-    action: "contact"
+    action: "contact",
   },
   {
     title: "Video Tutorials",
     description: "Watch step-by-step guides",
     icon: Video,
-    action: "tutorials"
+    action: "tutorials",
   },
   {
     title: "API Documentation",
     description: "Technical documentation for developers",
     icon: FileText,
-    action: "api"
+    action: "api",
   },
   {
     title: "Community Forum",
     description: "Connect with other partners",
     icon: Users,
-    action: "community"
-  }
+    action: "community",
+  },
 ];
 
 export default function HelpModal({ isOpen, onClose }) {
@@ -101,19 +101,19 @@ export default function HelpModal({ isOpen, onClose }) {
   // Handle Escape key to close modal
   useEffect(() => {
     const handleEscape = (event) => {
-      if (event.key === 'Escape' && isOpen) {
+      if (event.key === "Escape" && isOpen) {
         onClose();
       }
     };
 
     if (isOpen) {
-      document.addEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'hidden';
+      document.addEventListener("keydown", handleEscape);
+      document.body.style.overflow = "hidden";
     }
 
     return () => {
-      document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'unset';
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = "unset";
     };
   }, [isOpen, onClose]);
 
@@ -121,19 +121,15 @@ export default function HelpModal({ isOpen, onClose }) {
     switch (action) {
       case "contact":
         // In a real app, this would open a contact form
-        console.log("Opening contact form");
         break;
       case "tutorials":
         // In a real app, this would open video tutorials
-        console.log("Opening video tutorials");
         break;
       case "api":
         // In a real app, this would open API docs
-        console.log("Opening API documentation");
         break;
       case "community":
         // In a real app, this would open community forum
-        console.log("Opening community forum");
         break;
     }
   };
@@ -176,7 +172,9 @@ export default function HelpModal({ isOpen, onClose }) {
             <div className="flex items-center justify-between p-6 border-b border-gray-200">
               <div className="flex items-center space-x-3">
                 <HelpCircle className="w-6 h-6 text-blue-600" />
-                <h2 className="text-xl font-semibold text-gray-900">Help & Support</h2>
+                <h2 className="text-xl font-semibold text-gray-900">
+                  Help & Support
+                </h2>
               </div>
               <button
                 onClick={handleClose}
@@ -208,7 +206,9 @@ export default function HelpModal({ isOpen, onClose }) {
                 <div className="space-y-6">
                   {/* Quick Actions */}
                   <div>
-                    <h3 className="text-lg font-medium text-gray-900 mb-4">Quick Actions</h3>
+                    <h3 className="text-lg font-medium text-gray-900 mb-4">
+                      Quick Actions
+                    </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {quickActions.map((action) => (
                         <button
@@ -219,8 +219,12 @@ export default function HelpModal({ isOpen, onClose }) {
                           <div className="flex items-center space-x-3">
                             <action.icon className="w-5 h-5 text-blue-600" />
                             <div>
-                              <p className="font-medium text-gray-900">{action.title}</p>
-                              <p className="text-sm text-gray-600">{action.description}</p>
+                              <p className="font-medium text-gray-900">
+                                {action.title}
+                              </p>
+                              <p className="text-sm text-gray-600">
+                                {action.description}
+                              </p>
                             </div>
                           </div>
                         </button>
@@ -230,7 +234,9 @@ export default function HelpModal({ isOpen, onClose }) {
 
                   {/* Help Categories */}
                   <div>
-                    <h3 className="text-lg font-medium text-gray-900 mb-4">Help Categories</h3>
+                    <h3 className="text-lg font-medium text-gray-900 mb-4">
+                      Help Categories
+                    </h3>
                     <div className="space-y-3">
                       {helpCategories.map((category) => (
                         <button
@@ -242,8 +248,12 @@ export default function HelpModal({ isOpen, onClose }) {
                             <div className="flex items-center space-x-3">
                               <category.icon className="w-5 h-5 text-blue-600" />
                               <div>
-                                <p className="font-medium text-gray-900">{category.title}</p>
-                                <p className="text-sm text-gray-600">{category.description}</p>
+                                <p className="font-medium text-gray-900">
+                                  {category.title}
+                                </p>
+                                <p className="text-sm text-gray-600">
+                                  {category.description}
+                                </p>
                               </div>
                             </div>
                             <ChevronRight className="w-5 h-5 text-gray-400" />
@@ -255,19 +265,27 @@ export default function HelpModal({ isOpen, onClose }) {
 
                   {/* Contact Information */}
                   <div className="bg-gray-50 rounded-lg p-4">
-                    <h3 className="text-lg font-medium text-gray-900 mb-3">Need More Help?</h3>
+                    <h3 className="text-lg font-medium text-gray-900 mb-3">
+                      Need More Help?
+                    </h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="flex items-center space-x-2">
                         <Mail className="w-4 h-4 text-gray-500" />
-                        <span className="text-sm text-gray-600">support@appledotstudio.com</span>
+                        <span className="text-sm text-gray-600">
+                          support@appledotstudio.com
+                        </span>
                       </div>
                       <div className="flex items-center space-x-2">
                         <Phone className="w-4 h-4 text-gray-500" />
-                        <span className="text-sm text-gray-600">+1 (555) 123-4567</span>
+                        <span className="text-sm text-gray-600">
+                          +1 (555) 123-4567
+                        </span>
                       </div>
                       <div className="flex items-center space-x-2">
                         <MessageCircle className="w-4 h-4 text-gray-500" />
-                        <span className="text-sm text-gray-600">Live Chat Available</span>
+                        <span className="text-sm text-gray-600">
+                          Live Chat Available
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -287,14 +305,20 @@ export default function HelpModal({ isOpen, onClose }) {
                   <div className="mb-6">
                     <div className="flex items-center space-x-3 mb-4">
                       <selectedCategory.icon className="w-6 h-6 text-blue-600" />
-                      <h3 className="text-xl font-semibold text-gray-900">{selectedCategory.title}</h3>
+                      <h3 className="text-xl font-semibold text-gray-900">
+                        {selectedCategory.title}
+                      </h3>
                     </div>
-                    <p className="text-gray-600 mb-6">{selectedCategory.description}</p>
+                    <p className="text-gray-600 mb-6">
+                      {selectedCategory.description}
+                    </p>
                   </div>
 
                   {/* Articles */}
                   <div className="space-y-3">
-                    <h4 className="font-medium text-gray-900">Popular Articles</h4>
+                    <h4 className="font-medium text-gray-900">
+                      Popular Articles
+                    </h4>
                     {selectedCategory.articles.map((article, index) => (
                       <button
                         key={index}
@@ -313,4 +337,4 @@ export default function HelpModal({ isOpen, onClose }) {
       </motion.div>
     </AnimatePresence>
   );
-} 
+}

@@ -9,19 +9,21 @@ const messages = [
     id: 1,
     sender: "Sarah Chen",
     avatar: "SC",
-    message: "Hi! I've reviewed the new campaign requirements. Everything looks good to proceed.",
+    message:
+      "Hi! I've reviewed the new campaign requirements. Everything looks good to proceed.",
     time: "2 minutes ago",
     unread: true,
-    type: "received"
+    type: "received",
   },
   {
     id: 2,
     sender: "Mike Rodriguez",
     avatar: "MR",
-    message: "Can you please update the commission rates for the electronics category?",
+    message:
+      "Can you please update the commission rates for the electronics category?",
     time: "1 hour ago",
     unread: true,
-    type: "received"
+    type: "received",
   },
   {
     id: 3,
@@ -30,16 +32,17 @@ const messages = [
     message: "Sure, I'll update the rates by end of day.",
     time: "45 minutes ago",
     unread: false,
-    type: "sent"
+    type: "sent",
   },
   {
     id: 4,
     sender: "Creator Support",
     avatar: "CS",
-    message: "Your creator verification request has been approved. Welcome to the platform!",
+    message:
+      "Your creator verification request has been approved. Welcome to the platform!",
     time: "3 hours ago",
     unread: false,
-    type: "received"
+    type: "received",
   },
   {
     id: 5,
@@ -48,26 +51,25 @@ const messages = [
     message: "Thank you! Looking forward to working with the team.",
     time: "2 hours ago",
     unread: false,
-    type: "sent"
-  }
+    type: "sent",
+  },
 ];
 
 export default function MessagesPanel({ isOpen, onClose }) {
   const [selectedMessage, setSelectedMessage] = useState(null);
   const [replyText, setReplyText] = useState("");
-  const unreadCount = messages.filter(m => m.unread).length;
+  const unreadCount = messages.filter((m) => m.unread).length;
 
   const handleReply = () => {
     if (replyText.trim()) {
       // In a real app, this would send the message
-      console.log("Sending reply:", replyText);
       setReplyText("");
       setSelectedMessage(null);
     }
   };
 
   const markAsRead = (messageId) => {
-    const message = messages.find(m => m.id === messageId);
+    const message = messages.find((m) => m.id === messageId);
     if (message) {
       message.unread = false;
     }
@@ -116,12 +118,14 @@ export default function MessagesPanel({ isOpen, onClose }) {
                 }}
               >
                 <div className="flex items-start space-x-3">
-                  <div className={cn(
-                    "w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium",
-                    message.type === "sent" 
-                      ? "bg-blue-500 text-white" 
-                      : "bg-gray-200 text-gray-700"
-                  )}>
+                  <div
+                    className={cn(
+                      "w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium",
+                      message.type === "sent"
+                        ? "bg-blue-500 text-white"
+                        : "bg-gray-200 text-gray-700"
+                    )}
+                  >
                     {message.avatar}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -131,7 +135,9 @@ export default function MessagesPanel({ isOpen, onClose }) {
                       </p>
                       <div className="flex items-center space-x-1">
                         <Clock className="w-3 h-3 text-gray-400" />
-                        <span className="text-xs text-gray-500">{message.time}</span>
+                        <span className="text-xs text-gray-500">
+                          {message.time}
+                        </span>
                         {message.unread && (
                           <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                         )}
@@ -162,7 +168,9 @@ export default function MessagesPanel({ isOpen, onClose }) {
                   </button>
                 </div>
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <p className="text-sm text-gray-600">{selectedMessage.message}</p>
+                  <p className="text-sm text-gray-600">
+                    {selectedMessage.message}
+                  </p>
                 </div>
               </div>
               <div className="flex space-x-2">
@@ -172,7 +180,7 @@ export default function MessagesPanel({ isOpen, onClose }) {
                   onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Type your reply..."
                   className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
-                  onKeyPress={(e) => e.key === 'Enter' && handleReply()}
+                  onKeyPress={(e) => e.key === "Enter" && handleReply()}
                 />
                 <button
                   onClick={handleReply}
@@ -195,4 +203,4 @@ export default function MessagesPanel({ isOpen, onClose }) {
       )}
     </AnimatePresence>
   );
-} 
+}

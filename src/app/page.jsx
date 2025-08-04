@@ -6,7 +6,7 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    router.push("/campaigns/my");
+    router.push("/analytics/overview");
   }, [router]);
 
   return (

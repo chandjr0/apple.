@@ -2,6 +2,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { navigationItems } from "@/constants/constants";
+import { useAuth } from "./AuthContext";
 
 const NavigationContext = createContext();
 
@@ -10,11 +11,12 @@ export function NavigationProvider({ children }) {
   const [currentSubSection, setCurrentSubSection] = useState(null);
   const router = useRouter();
   const pathname = usePathname();
+  const { user } = useAuth();
 
   // Sync with URL pathname
   useEffect(() => {
-    const currentItem = navigationItems.find(item => 
-      item.href === pathname || 
+    const currentItem = navigationItems.find(item =>
+      item.href === pathname ||
       (item.subItems && item.subItems.some(sub => sub.href === pathname))
     );
 
@@ -46,12 +48,37 @@ export function NavigationProvider({ children }) {
     }
   };
 
+  // Filter navigation items based on user role
+  const getFilteredNavigationItems = () => {
+    if (!user) return navigationItems;
+
+    return navigationItems.map(item => {
+      // If user is not owner, filter out admin panel items
+      if (item.id === 'admin' && user.role !== 'owner') {
+        return {
+          ...item,
+          subItems: item.subItems?.filter(subItem => {
+            // Only show admin panel items to owners
+            return false;
+          }) || []
+        };
+      }
+      return item;
+    }).filter(item => {
+      // Remove admin panel entirely for non-owners
+      if (item.id === 'admin' && user.role !== 'owner') {
+        return false;
+      }
+      return true;
+    });
+  };
+
   const value = {
     currentSection,
     currentSubSection,
     setCurrentSection: navigateTo,
     navigateTo,
-    navigationItems,
+    navigationItems: getFilteredNavigationItems(),
   };
 
   return (
