@@ -128,3 +128,80 @@ body.sidebar-open {
   border-color: #3b82f6 !important;
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
 }
+
+/* Custom Ant Design Form Styling */
+.ant-form-item-label > label {
+  font-weight: 500;
+  color: #000000 !important;
+}
+
+.ant-input,
+.ant-input-number,
+.ant-select-selector,
+.ant-picker {
+  background-color: #ffffff !important;
+  border-color: #d9d9d9 !important;
+}
+
+.ant-input::placeholder,
+.ant-input-number-input::placeholder {
+  color: #bfbfbf !important;
+}
+
+.ant-input:focus,
+.ant-input-number:focus,
+.ant-select-focused .ant-select-selector,
+.ant-picker-focused {
+  border-color: #1890ff !important;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2) !important;
+}
+
+.ant-select-dropdown {
+  background-color: #ffffff !important;
+}
+
+.ant-select-item {
+  color: #262626 !important;
+}
+
+.ant-select-item-option-selected {
+  background-color: #e6f7ff !important;
+  color: #1890ff !important;
+}
+
+.ant-select-item-option-active {
+  background-color: #f5f5f5 !important;
+}
+
+.ant-btn {
+  border-radius: 6px !important;
+}
+
+.ant-card {
+  border-radius: 8px !important;
+  border: 1px solid #f0f0f0 !important;
+}
+
+.ant-divider {
+  color: #262626 !important;
+  font-weight: 500 !important;
+}
+
+.ant-switch {
+  background-color: #d9d9d9 !important;
+}
+
+.ant-switch-checked {
+  background-color: #1890ff !important;
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+  .ant-form-item {
+    margin-bottom: 16px !important;
+  }
+
+  .ant-card-body {
+    padding: 16px !important;
+  }
+}

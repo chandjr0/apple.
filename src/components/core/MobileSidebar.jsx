@@ -135,25 +135,100 @@ export default function MobileSidebar({ isOpen, onClose }) {
                             {item.subItems.map((subItem) => {
                               const isSubActive =
                                 currentSubSection === subItem.id;
+                              const hasNestedSubItems =
+                                subItem.subItems && subItem.subItems.length > 0;
+                              const isNestedExpanded = isSectionExpanded(
+                                subItem.id
+                              );
 
                               return (
-                                <motion.button
-                                  key={subItem.id}
-                                  initial={{ opacity: 0, x: -6 }}
-                                  animate={{ opacity: 1, x: 0 }}
-                                  transition={{ duration: 0.3, delay: 0.05 }}
-                                  className={cn(
-                                    "w-full flex items-center px-3 py-2 text-sm rounded-lg transition-colors",
-                                    isSubActive
-                                      ? "bg-gray-700 text-white"
-                                      : "text-gray-300 hover:bg-gray-700"
+                                <div key={subItem.id}>
+                                  <motion.button
+                                    initial={{ opacity: 0, x: -6 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    transition={{ duration: 0.3, delay: 0.05 }}
+                                    className={cn(
+                                      "w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg transition-colors",
+                                      isSubActive && !hasNestedSubItems
+                                        ? "bg-gray-700 text-white"
+                                        : "text-gray-300 hover:bg-gray-700"
+                                    )}
+                                    onClick={() => {
+                                      if (hasNestedSubItems) {
+                                        toggleSection(subItem.id);
+                                      } else {
+                                        handleNavigation(item.id, subItem.id);
+                                      }
+                                    }}
+                                  >
+                                    <span>{subItem.label}</span>
+                                    {hasNestedSubItems && (
+                                      <motion.div
+                                        animate={{
+                                          rotate: isNestedExpanded ? 90 : 0,
+                                        }}
+                                        transition={{ duration: 0.2 }}
+                                      >
+                                        <ChevronRight className="w-4 h-4" />
+                                      </motion.div>
+                                    )}
+                                  </motion.button>
+
+                                  {/* Nested Sub Items */}
+                                  {hasNestedSubItems && (
+                                    <AnimatePresence>
+                                      {isNestedExpanded && (
+                                        <motion.div
+                                          initial={{ opacity: 0, height: 0 }}
+                                          animate={{
+                                            opacity: 1,
+                                            height: "auto",
+                                          }}
+                                          exit={{ opacity: 0, height: 0 }}
+                                          transition={{ duration: 0.2 }}
+                                          className="ml-6 mt-1 space-y-1"
+                                        >
+                                          {subItem.subItems.map(
+                                            (nestedSubItem) => {
+                                              const isNestedSubActive =
+                                                currentSubSection ===
+                                                nestedSubItem.id;
+
+                                              return (
+                                                <motion.button
+                                                  key={nestedSubItem.id}
+                                                  initial={{
+                                                    opacity: 0,
+                                                    x: -6,
+                                                  }}
+                                                  animate={{ opacity: 1, x: 0 }}
+                                                  transition={{
+                                                    duration: 0.3,
+                                                    delay: 0.1,
+                                                  }}
+                                                  className={cn(
+                                                    "w-full flex items-center px-3 py-2 text-sm rounded-lg transition-colors",
+                                                    isNestedSubActive
+                                                      ? "bg-gray-600 text-white"
+                                                      : "text-gray-400 hover:bg-gray-600"
+                                                  )}
+                                                  onClick={() =>
+                                                    handleNavigation(
+                                                      item.id,
+                                                      nestedSubItem.id
+                                                    )
+                                                  }
+                                                >
+                                                  {nestedSubItem.label}
+                                                </motion.button>
+                                              );
+                                            }
+                                          )}
+                                        </motion.div>
+                                      )}
+                                    </AnimatePresence>
                                   )}
-                                  onClick={() =>
-                                    handleNavigation(item.id, subItem.id)
-                                  }
-                                >
-                                  {subItem.label}
-                                </motion.button>
+                                </div>
                               );
                             })}
                           </motion.div>
