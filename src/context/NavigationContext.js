@@ -17,14 +17,31 @@ export function NavigationProvider({ children }) {
   useEffect(() => {
     const currentItem = navigationItems.find(item =>
       item.href === pathname ||
-      (item.subItems && item.subItems.some(sub => sub.href === pathname))
+      (item.subItems && item.subItems.some(sub =>
+        sub.href === pathname ||
+        (sub.subItems && sub.subItems.some(nestedSub => nestedSub.href === pathname))
+      ))
     );
 
     if (currentItem) {
       setCurrentSection(currentItem.id);
       if (currentItem.subItems) {
+        // Check for direct subItems
         const subItem = currentItem.subItems.find(sub => sub.href === pathname);
-        setCurrentSubSection(subItem ? subItem.id : null);
+        if (subItem) {
+          setCurrentSubSection(subItem.id);
+        } else {
+          // Check for nested subItems
+          const nestedSubItem = currentItem.subItems.find(sub =>
+            sub.subItems && sub.subItems.some(nestedSub => nestedSub.href === pathname)
+          );
+          if (nestedSubItem) {
+            const actualNestedSub = nestedSubItem.subItems.find(nestedSub => nestedSub.href === pathname);
+            setCurrentSubSection(actualNestedSub ? actualNestedSub.id : null);
+          } else {
+            setCurrentSubSection(null);
+          }
+        }
       } else {
         setCurrentSubSection(null);
       }
@@ -38,10 +55,22 @@ export function NavigationProvider({ children }) {
     const section = navigationItems.find(item => item.id === sectionId);
     if (section) {
       if (subSectionId && section.subItems) {
+        // First check for direct subItems
         const subSection = section.subItems.find(sub => sub.id === subSectionId);
         if (subSection) {
           router.push(subSection.href);
           return;
+        }
+
+        // If not found in direct subItems, check nested subItems
+        for (const subItem of section.subItems) {
+          if (subItem.subItems) {
+            const nestedSubSection = subItem.subItems.find(nestedSub => nestedSub.id === subSectionId);
+            if (nestedSubSection) {
+              router.push(nestedSubSection.href);
+              return;
+            }
+          }
         }
       }
       router.push(section.href);

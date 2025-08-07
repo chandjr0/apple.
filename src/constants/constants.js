@@ -63,7 +63,12 @@ export const navigationItems = [
     subItems: [
       { id: "tap-dashboard", label: "TAP Dashboard", href: "/tap" },
       { id: "sellers", label: "Sellers", href: "/sellers" },
-      { id: "campaigns", label: "Campaigns", href: "/campaigns" },
+      {
+        id: "campaigns", label: "Campaigns", href: "/campaigns", subItems: [
+          { id: "my-campaigns", label: "My Campaigns", href: "/campaigns/my-campaigns" },
+          { id: "seller-campaigns", label: "Seller Campaigns", href: "/campaigns/seller-campaigns" },
+        ]
+      },
       { id: "products", label: "Products", href: "/products" },
       { id: "commission", label: "Commission Settings", href: "/commission" },
       { id: "tap-analytics", label: "TAP Analytics", href: "/analytics/overview" },
